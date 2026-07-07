@@ -1,0 +1,29 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8c494;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d4a574;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- 背景圆 -->
+  <circle cx="60" cy="60" r="58" fill="url(#flowerGrad)"/>
+  <!-- 花瓣 -->
+  <g transform="translate(60, 60)">
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(0)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(45)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(90)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(135)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(180)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(225)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(270)"/>
+    <ellipse cx="0" cy="-22" rx="8" ry="16" fill="#fff5e8" transform="rotate(315)"/>
+  </g>
+  <!-- 花心 -->
+  <circle cx="60" cy="60" r="14" fill="#8b7355"/>
+  <!-- 花蕊点 -->
+  <circle cx="54" cy="56" r="2" fill="#d4a574"/>
+  <circle cx="66" cy="56" r="2" fill="#d4a574"/>
+  <circle cx="54" cy="64" r="2" fill="#d4a574"/>
+  <circle cx="66" cy="64" r="2" fill="#d4a574"/>
+  <circle cx="60" cy="60" r="2.5" fill="#d4a574"/>
+</svg>

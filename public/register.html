@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 - 彼念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body class="auth-page">
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" onclick="return handleMyMemorial(event)">我的纪念</a></li>
+        <li><a href="login.html">登录</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 注册表单 -->
+  <main class="auth-main">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <span class="auth-icon">🌸</span>
+          <h1>创建账号</h1>
+          <p>开始您的纪念之旅</p>
+        </div>
+
+        <form class="auth-form" id="registerForm">
+          <!-- 头像选择 -->
+          <div class="form-group avatar-select-group">
+            <label>选择头像</label>
+            <div class="avatar-select-preview" id="avatarPreview">
+              <img src="/images/avatars/default-b1-paw.svg" alt="默认头像" id="selectedAvatarImg">
+            </div>
+            <input type="hidden" id="avatarPath" name="avatar" value="/images/avatars/default-b1-paw.svg">
+            <input type="file" id="avatarFileInput" accept="image/jpeg,image/png" hidden>
+            <div class="avatar-actions" style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+              <button type="button" class="btn btn-secondary" onclick="AvatarSelectorModal.open()">
+                🎨 选择默认头像
+              </button>
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('avatarFileInput').click()">
+                📷 上传照片
+              </button>
+            </div>
+            <p class="avatar-hint" style="text-align: center; font-size: 12px; color: #999; margin-top: 8px;">
+              支持 JPG、PNG 格式，最大 2MB
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="username">用户名</label>
+            <input type="text" id="username" name="username" required
+                   placeholder="给自己取一个温暖的名字">
+          </div>
+
+          <div class="form-group">
+            <label for="email">邮箱</label>
+            <input type="email" id="email" name="email" required
+                   placeholder="example@email.com">
+          </div>
+
+          <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" name="password" required
+                   placeholder="至少6位字符" minlength="6">
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">确认密码</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required
+                   placeholder="再次输入密码">
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="agree" required>
+              <span>我已阅读并同意<a href="#">用户协议</a></span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            注册
+          </button>
+        </form>
+
+        <div class="auth-divider">
+          <span>已有账号?</span>
+        </div>
+
+        <a href="login.html" class="btn btn-secondary btn-full">
+          立即登录
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer footer-simple">
+    <p>&copy; 2024 彼念宠物纪念平台</p>
+  </footer>
+
+  <!-- 头像选择弹窗 -->
+  <div class="avatar-modal" id="avatarModal">
+    <div class="avatar-modal__content">
+      <div class="avatar-modal__header">
+        <h3 class="avatar-modal__title">选择头像</h3>
+        <button class="avatar-modal__close" onclick="AvatarSelectorModal.close()">×</button>
+      </div>
+      <div class="avatar-modal__preview">
+        <div class="avatar-preview avatar-preview--large" id="modalAvatarPreview">
+          <img src="/images/avatars/default-b1-paw.svg" alt="预览">
+        </div>
+      </div>
+      <div id="avatarSelector"></div>
+      <div class="avatar-modal__actions">
+        <button type="button" class="btn btn-secondary" onclick="AvatarSelectorModal.close()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="AvatarSelectorModal.confirm()">确认选择</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/avatar-selector.js"></script>
+  <script>
+    // 头像选择弹窗控制
+    const AvatarSelectorModal = {
+      selectedPath: '/images/avatars/default-b1-paw.svg',
+
+      open() {
+        document.getElementById('avatarModal').classList.add('show');
+        // 初始化头像选择器
+        AvatarSelector.init({
+          containerId: 'avatarSelector',
+          selectedAvatar: 'default-b1-paw',
+          onSelect: (avatar) => {
+            this.selectedPath = avatar.path;
+            document.querySelector('#modalAvatarPreview img').src = avatar.path;
+          }
+        });
+      },
+
+      close() {
+        document.getElementById('avatarModal').classList.remove('show');
+      },
+
+      confirm() {
+        document.getElementById('selectedAvatarImg').src = this.selectedPath;
+        document.getElementById('avatarPath').value = this.selectedPath;
+        this.close();
+      }
+    };
+
+    // 点击弹窗外部关闭
+    document.getElementById('avatarModal').addEventListener('click', (e) => {
+      if (e.target.id === 'avatarModal') {
+        AvatarSelectorModal.close();
+      }
+    });
+
+    // 自定义头像上传处理
+    const avatarFileInput = document.getElementById('avatarFileInput');
+    const selectedAvatarImg = document.getElementById('selectedAvatarImg');
+    const avatarPath = document.getElementById('avatarPath');
+
+    avatarFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // 验证文件类型
+      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        showToast('请选择 JPG 或 PNG 格式的图片', 'error');
+        return;
+      }
+
+      // 验证文件大小 (2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('图片大小不能超过 2MB', 'error');
+        return;
+      }
+
+      try {
+        // 读取并压缩图片
+        const compressedImage = await compressImage(file);
+        selectedAvatarImg.src = compressedImage;
+        avatarPath.value = compressedImage; // base64 格式
+        showToast('头像上传成功！', 'success');
+      } catch (err) {
+        console.error('头像上传失败:', err);
+        showToast('头像上传失败，请重试', 'error');
+      }
+    });
+
+    // 图片压缩函数
+    function compressImage(file, maxWidth = 300, maxHeight = 300, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            // 计算压缩后的尺寸
+            let { width, height } = img;
+            if (width > height) {
+              if (width > maxWidth) {
+                height *= maxWidth / width;
+                width = maxWidth;
+              }
+            } else {
+              if (height > maxHeight) {
+                width *= maxHeight / height;
+                height = maxHeight;
+              }
+            }
+
+            // 绘制到 canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // 输出 base64
+            const base64 = canvas.toDataURL('image/jpeg', quality);
+            resolve(base64);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const avatar = document.getElementById('avatarPath').value;
+
+      if (password !== confirmPassword) {
+        showToast('两次输入的密码不一致', 'error');
+        return;
+      }
+
+      try {
+        const user = await DataService.register(username, email, password, avatar);
+        localStorage.setItem('user', JSON.stringify(user));
+        showToast('注册成功！', 'success');
+        setTimeout(() => location.href = 'index.html', 1000);
+      } catch (err) {
+        showToast(err.message || '注册失败', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

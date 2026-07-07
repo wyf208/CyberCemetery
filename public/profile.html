@@ -1,0 +1,1891 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 彼念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .profile-page {
+      background: var(--color-bg);
+      min-height: 100vh;
+    }
+
+    .profile-main {
+      padding: 120px var(--spacing-xl) var(--spacing-3xl);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .profile-header-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-2xl);
+      margin-bottom: var(--spacing-xl);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xl);
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--color-bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    .profile-info h1 {
+      font-size: 1.75rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .profile-meta {
+      color: var(--color-text-light);
+      font-size: 0.95rem;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: var(--spacing-xl);
+      margin-top: var(--spacing-md);
+    }
+
+    .profile-stat {
+      text-align: center;
+    }
+
+    .profile-stat-number {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .profile-stat-label {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: var(--spacing-md);
+    }
+
+    .profile-tab {
+      padding: var(--spacing-sm) var(--spacing-lg);
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      color: var(--color-text-light);
+      cursor: pointer;
+      border-radius: var(--radius-full);
+      transition: all var(--transition-fast);
+    }
+
+    .profile-tab:hover,
+    .profile-tab.active {
+      background: var(--color-bg-warm);
+      color: var(--color-primary-dark);
+    }
+
+    .pets-management {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--spacing-xl);
+    }
+
+    .pet-manage-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-normal);
+    }
+
+    .pet-manage-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pet-manage-image {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+
+    .pet-manage-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pet-manage-content {
+      padding: var(--spacing-lg);
+    }
+
+    .pet-manage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .pet-manage-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .pet-privacy-tag {
+      font-size: 0.75rem;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--radius-full);
+      background: var(--color-bg-warm);
+      color: var(--color-text-light);
+    }
+
+    .pet-privacy-tag.public {
+      background: var(--color-secondary-light);
+      color: var(--color-secondary);
+    }
+
+    .pet-manage-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-md);
+    }
+
+    .pet-manage-actions button {
+      flex: 1;
+      padding: var(--spacing-sm);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-view {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .btn-view:hover {
+      background: var(--color-primary-dark);
+    }
+
+    .btn-edit {
+      background: var(--color-bg-warm);
+      color: var(--color-text);
+    }
+
+    .btn-edit:hover {
+      background: var(--color-border);
+    }
+
+    .btn-delete {
+      background: #fee;
+      color: #c55;
+    }
+
+    .btn-delete:hover {
+      background: #fcc;
+    }
+
+    .empty-pets {
+      text-align: center;
+      padding: var(--spacing-3xl);
+      grid-column: 1/-1;
+    }
+
+    .empty-pets-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .empty-pets p {
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .account-settings {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-2xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .settings-section h3 {
+      font-size: 1.1rem;
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .settings-form {
+      display: grid;
+      gap: var(--spacing-lg);
+    }
+
+    .settings-form .form-group {
+      display: grid;
+      gap: var(--spacing-xs);
+    }
+
+    .settings-form label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .settings-form input {
+      padding: var(--spacing-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+    }
+
+    .settings-form input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    /* 头像上传组件样式 */
+    .avatar-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-xl);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .avatar-upload-area {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid var(--color-primary);
+      transition: all 0.3s ease;
+      background: var(--color-bg-warm);
+    }
+
+    .avatar-upload-area:hover {
+      box-shadow: 0 4px 20px rgba(184, 149, 106, 0.3);
+    }
+
+    .avatar-preview {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder {
+      font-size: 3rem;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(74, 64, 53, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-upload-area:hover .avatar-overlay {
+      opacity: 1;
+      background: rgba(74, 64, 53, 0.5);
+    }
+
+    .overlay-text {
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .avatar-hint {
+      margin-top: var(--spacing-md);
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    /* 裁剪弹窗样式 */
+    .cropper-modal .modal-body {
+      display: flex;
+      gap: var(--spacing-xl);
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cropper-area {
+      flex: 1;
+      min-width: 250px;
+      max-width: 300px;
+    }
+
+    .cropper-preview-area {
+      width: 150px;
+      text-align: center;
+    }
+
+    .preview-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto var(--spacing-md);
+      border: 2px solid var(--color-border);
+    }
+
+    .preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .cropper-image {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: var(--radius-md);
+    }
+
+    .cropper-controls {
+      margin-top: var(--spacing-md);
+      display: flex;
+      gap: var(--spacing-sm);
+      justify-content: center;
+    }
+
+    .cropper-controls button {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-warm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .cropper-controls button:hover {
+      background: var(--color-border);
+    }
+
+    .avatar-error {
+      border-color: var(--color-accent) !important;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .error-message {
+      color: var(--color-accent);
+      font-size: 0.85rem;
+      margin-top: var(--spacing-sm);
+    }
+
+    /* 用户头像通用样式 */
+    .user-avatar {
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--color-bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .user-avatar.size-sm {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--color-border);
+    }
+
+    .user-avatar.size-md {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--color-border);
+    }
+
+    .user-avatar.size-lg {
+      width: 120px;
+      height: 120px;
+      border: 3px solid var(--color-primary);
+    }
+
+    /* 头像选择弹窗样式 */
+    .avatar-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .avatar-modal__content {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .avatar-modal.show .avatar-modal__content {
+      transform: scale(1);
+    }
+
+    .avatar-modal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-lg) var(--spacing-xl);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .avatar-modal__title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .avatar-modal__close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--color-text-light);
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    .avatar-modal__preview {
+      padding: var(--spacing-xl);
+      text-align: center;
+      background: linear-gradient(180deg, var(--color-bg-warm) 0%, var(--color-bg-card) 100%);
+    }
+
+    .avatar-preview--large {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto;
+      border: 3px solid var(--color-primary);
+      background: var(--color-bg-warm);
+      box-shadow: var(--shadow-md);
+    }
+
+    .avatar-preview--large img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-modal__body {
+      padding: var(--spacing-lg) var(--spacing-xl);
+    }
+
+    .avatar-modal__actions {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-lg) var(--spacing-xl);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .avatar-modal__actions .btn {
+      flex: 1;
+    }
+
+    /* 头像选择器样式覆盖 */
+    .avatar-selector {
+      padding: 0;
+    }
+
+    .avatar-selector__section {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .avatar-selector__title {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .avatar-selector__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--spacing-md);
+    }
+
+    .avatar-option {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      background: var(--color-bg-warm);
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.1);
+      border-color: var(--color-border);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px rgba(184, 149, 106, 0.2);
+    }
+
+    .avatar-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 头像操作按钮组 */
+    .avatar-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-md);
+    }
+
+    .avatar-actions .btn {
+      flex: 1;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: 0.85rem;
+    }
+
+    /* 关注列表样式 */
+    .following-tabs {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-lg);
+      flex-wrap: wrap;
+    }
+
+    .following-tab {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: none;
+      background: var(--color-bg-warm);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      color: var(--color-text);
+    }
+
+    .following-tab:hover {
+      background: var(--color-border);
+    }
+
+    .following-tab.active {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .following-tab .count {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .following-grid {
+      display: grid;
+      gap: var(--spacing-lg);
+    }
+
+    .following-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      display: flex;
+      gap: var(--spacing-md);
+      transition: all 0.3s ease;
+      border: 1px solid var(--color-border);
+    }
+
+    .following-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(74, 64, 53, 0.12);
+    }
+
+    .following-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--color-bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .following-avatar.pet-avatar {
+      border-radius: var(--radius-lg);
+    }
+
+    .following-info {
+      flex: 1;
+    }
+
+    .following-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .following-meta {
+      font-size: 0.85rem;
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .following-pets-preview {
+      display: flex;
+      gap: var(--spacing-xs);
+    }
+
+    .preview-pet {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--color-bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preview-pet:hover {
+      transform: scale(1.1);
+    }
+
+    .following-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+
+    .following-actions button {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-followed {
+      background: var(--color-secondary-light);
+      color: var(--color-secondary);
+    }
+
+    .btn-visit {
+      background: var(--color-bg-warm);
+      color: var(--color-text);
+    }
+
+    .btn-visit:hover {
+      background: var(--color-border);
+    }
+
+    /* 浏览足迹样式 */
+    .footprints-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .btn-clear-footprints {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: none;
+      background: transparent;
+      color: var(--color-accent);
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+
+    .btn-clear-footprints:hover {
+      background: #fee;
+    }
+
+    .footprint-group {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .footprint-group-title {
+      font-size: 0.9rem;
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-md);
+      padding-left: var(--spacing-sm);
+      border-left: 3px solid var(--color-primary);
+    }
+
+    .footprint-card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-md);
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--color-border);
+    }
+
+    .footprint-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .footprint-image {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-md);
+      background: var(--color-bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .footprint-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .footprint-info {
+      flex: 1;
+    }
+
+    .footprint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .footprint-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .footprint-time {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+
+    .footprint-meta {
+      font-size: 0.85rem;
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .footprint-memorial {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
+
+    .footprint-tags {
+      display: flex;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-xs);
+      flex-wrap: wrap;
+    }
+
+    .footprint-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-warm);
+      color: var(--color-primary);
+    }
+
+    /* 空状态样式 */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-3xl);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .empty-state h4 {
+      font-size: 1.1rem;
+      color: var(--color-text);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .empty-state p {
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-lg);
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body class="profile-page">
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" onclick="return handleMyMemorial(event)">我的纪念</a></li>
+        <li><a href="profile.html" class="active">个人中心</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="profile-main">
+    <!-- 用户信息卡片 -->
+    <div class="profile-header-card">
+      <div class="profile-avatar" id="userAvatar">👤</div>
+      <div class="profile-info">
+        <h1 id="userName">加载中...</h1>
+        <p class="profile-meta" id="userEmail"></p>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="profile-stat-number" id="petCount">0</span>
+            <span class="profile-stat-label">纪念宠物</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-number" id="publicCount">0</span>
+            <span class="profile-stat-label">公开纪念</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-number" id="privateCount">0</span>
+            <span class="profile-stat-label">私密纪念</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选项卡 -->
+    <div class="profile-tabs">
+      <button class="profile-tab active" data-tab="pets">我的宠物</button>
+      <button class="profile-tab" data-tab="following">关注列表</button>
+      <button class="profile-tab" data-tab="footprints">浏览足迹</button>
+      <button class="profile-tab" data-tab="settings">账号设置</button>
+    </div>
+
+    <!-- 宠物管理 -->
+    <div class="tab-content" id="petsTab">
+      <div class="pets-management" id="petsManagement">
+        <!-- 动态加载 -->
+      </div>
+    </div>
+
+    <!-- 关注列表 -->
+    <div class="tab-content" id="followingTab" style="display: none;">
+      <div class="following-container" id="followingContainer">
+        <div class="following-tabs">
+          <button class="following-tab active" data-filter="all">
+            <span>👤</span> 全部 <span class="count" id="countAll">(0)</span>
+          </button>
+          <button class="following-tab" data-filter="dog">
+            <span>🐕</span> 狗狗 <span class="count" id="countDog">(0)</span>
+          </button>
+          <button class="following-tab" data-filter="cat">
+            <span>🐱</span> 猫咪 <span class="count" id="countCat">(0)</span>
+          </button>
+          <button class="following-tab" data-filter="user">
+            <span>👥</span> 用户 <span class="count" id="countUser">(0)</span>
+          </button>
+        </div>
+        <div class="following-grid" id="followingGrid">
+          <!-- 动态加载 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 浏览足迹 -->
+    <div class="tab-content" id="footprintsTab" style="display: none;">
+      <div class="footprints-container" id="footprintsContainer">
+        <div class="footprints-header">
+          <h3>最近浏览</h3>
+          <button class="btn-clear-footprints" onclick="clearAllFootprints()">
+            🗑️ 清空足迹
+          </button>
+        </div>
+        <div class="footprints-list" id="footprintsList">
+          <!-- 动态加载 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 账号设置 -->
+    <div class="tab-content" id="settingsTab" style="display: none;">
+      <div class="account-settings">
+        <!-- 头像上传区域 -->
+        <div class="settings-section">
+          <h3>🖼️ 头像设置</h3>
+          <div class="avatar-section">
+            <div class="avatar-upload-area" id="avatarUploadArea">
+              <div class="avatar-preview" id="avatarPreview">
+                <img src="" alt="用户头像" id="avatarImage" style="display: none;">
+                <div class="avatar-placeholder" id="avatarPlaceholder">🐾</div>
+              </div>
+              <div class="avatar-overlay">
+                <span class="overlay-text">点击更换</span>
+              </div>
+            </div>
+            <input type="file" id="avatarInput" accept="image/jpeg,image/png" hidden>
+            <p class="avatar-hint">支持选择默认头像或上传自定义照片</p>
+            <div class="avatar-actions">
+              <button type="button" class="btn btn-secondary" onclick="AvatarSelectorModal.open()">
+                🎨 默认头像
+              </button>
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('avatarInput').click()">
+                📷 上传照片
+              </button>
+            </div>
+            <p class="error-message" id="avatarError" style="display: none;"></p>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>📝 基本信息</h3>
+          <form class="settings-form" id="settingsForm">
+            <div class="form-group">
+              <label for="settingUsername">用户名</label>
+              <input type="text" id="settingUsername" name="username">
+            </div>
+            <div class="form-group">
+              <label for="settingEmail">邮箱</label>
+              <input type="email" id="settingEmail" name="email">
+            </div>
+            <button type="submit" class="btn btn-primary">保存修改</button>
+          </form>
+        </div>
+
+        <div class="settings-section">
+          <h3>🔐 修改密码</h3>
+          <form class="settings-form" id="passwordForm">
+            <div class="form-group">
+              <label for="currentPassword">当前密码</label>
+              <input type="password" id="currentPassword" name="currentPassword">
+            </div>
+            <div class="form-group">
+              <label for="newPassword">新密码</label>
+              <input type="password" id="newPassword" name="newPassword" minlength="6">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">确认新密码</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary">修改密码</button>
+          </form>
+        </div>
+
+        <div class="settings-section">
+          <h3>⚠️ 危险操作</h3>
+          <button class="btn btn-secondary" onclick="logout()" style="background: #fee; color: #c55; border-color: #fcc;">
+            退出登录
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 页面脚本 -->
+    <script>
+      // SPA路由兼容：确保在DOM加载完成后初始化
+      (function() {
+        let currentUser = null;
+        let userPets = [];
+        let isInitialized = false;
+
+        // 等待依赖加载完成
+        function waitForDependencies() {
+          return new Promise((resolve) => {
+            const check = () => {
+              if (typeof DataService !== 'undefined' && typeof showToast !== 'undefined') {
+                resolve();
+              } else {
+                setTimeout(check, 50);
+              }
+            };
+            check();
+          });
+        }
+
+        // 检查登录状态
+        function checkLogin() {
+          currentUser = JSON.parse(localStorage.getItem('user'));
+          if (!currentUser) {
+            showToast('请先登录', 'error');
+            setTimeout(() => location.href = 'login.html', 1500);
+            return false;
+          }
+          return true;
+        }
+
+        // 加载用户信息
+        async function loadUserInfo() {
+          console.log('[Profile] 开始加载用户信息...');
+          console.log('[Profile] localStorage user:', localStorage.getItem('user'));
+
+          // 等待依赖加载
+          await waitForDependencies();
+
+          if (!checkLogin()) {
+            console.log('[Profile] 未登录，跳过加载');
+            return;
+          }
+
+          // 从服务器获取最新用户信息（包含头像等完整数据）
+          try {
+            const serverUser = await DataService.getCurrentUser();
+            if (serverUser) {
+              currentUser = serverUser;
+              // 更新 localStorage 中的用户数据
+              localStorage.setItem('user', JSON.stringify(currentUser));
+              console.log('[Profile] 已从服务器获取最新用户信息:', currentUser);
+            }
+          } catch (error) {
+            console.warn('[Profile] 从服务器获取用户信息失败，使用本地数据:', error);
+          }
+
+          console.log('[Profile] 当前用户:', currentUser?.username, currentUser?.email);
+
+          // 检查 DOM 元素是否存在
+          const userNameEl = document.getElementById('userName');
+          const userEmailEl = document.getElementById('userEmail');
+          const userAvatarEl = document.getElementById('userAvatar');
+
+          console.log('[Profile] DOM元素:', { userNameEl: !!userNameEl, userEmailEl: !!userEmailEl, userAvatarEl: !!userAvatarEl });
+
+          if (!userNameEl || !currentUser) {
+            console.error('[Profile] 错误: 找不到元素或用户数据');
+            return;
+          }
+
+          userNameEl.textContent = currentUser.username || '未知用户';
+          if (userEmailEl) userEmailEl.textContent = currentUser.email || '';
+          
+          // 显示头像：优先使用头像URL，否则使用用户名首字母
+          if (userAvatarEl) {
+            if (currentUser.avatar) {
+              userAvatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="${currentUser.username}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+            } else {
+              userAvatarEl.textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            }
+          }
+
+          // 设置表单值
+          document.getElementById('settingUsername').value = currentUser.username;
+          document.getElementById('settingEmail').value = currentUser.email;
+          
+          // 设置头像预览
+          updateAvatarPreview(currentUser.avatar);
+
+          // 加载用户宠物
+          loadUserPets();
+        }
+
+        // 更新头像预览
+        function updateAvatarPreview(avatarUrl) {
+          const avatarImage = document.getElementById('avatarImage');
+          const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+          const modalAvatarPreview = document.querySelector('#modalAvatarPreview img');
+          
+          if (avatarUrl) {
+            if (avatarImage) {
+              avatarImage.src = avatarUrl;
+              avatarImage.style.display = 'block';
+            }
+            if (avatarPlaceholder) avatarPlaceholder.style.display = 'none';
+            if (modalAvatarPreview) modalAvatarPreview.src = avatarUrl;
+          } else {
+            if (avatarImage) avatarImage.style.display = 'none';
+            if (avatarPlaceholder) avatarPlaceholder.style.display = 'block';
+          }
+        }
+
+        // 加载用户宠物列表
+        async function loadUserPets() {
+          console.log('[Profile] 开始加载用户宠物列表, userId:', currentUser?.id);
+          try {
+            userPets = await DataService.getUserPets(currentUser.id);
+            console.log('[Profile] 获取到宠物数据:', userPets?.length || 0, '条');
+
+            // 更新统计
+            document.getElementById('petCount').textContent = userPets.length;
+            document.getElementById('publicCount').textContent = userPets.filter(p => p.isPublic).length;
+            document.getElementById('privateCount').textContent = userPets.filter(p => !p.isPublic).length;
+
+            renderPetsList();
+          } catch (error) {
+            console.error('[Profile] 加载宠物列表失败:', error);
+            showToast('加载失败，请刷新重试', 'error');
+          }
+        }
+
+        // 渲染宠物列表
+        function renderPetsList() {
+          console.log('[Profile] 开始渲染宠物列表, userPets:', userPets?.length || 0);
+          const container = document.getElementById('petsManagement');
+          if (!container) {
+            console.error('[Profile] 错误: 找不到 petsManagement 元素');
+            return;
+          }
+
+          if (userPets.length === 0) {
+            console.log('[Profile] 没有宠物，显示空状态');
+            container.innerHTML = `
+              <div class="empty-pets">
+                <span class="empty-pets-icon">🍃</span>
+                <p>还没有创建任何纪念</p>
+                <a href="pet-create.html" class="btn btn-primary">创建第一个纪念</a>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = userPets.map(pet => `
+            <div class="pet-manage-card">
+              <div class="pet-manage-image">
+                <img src="${pet.photos && pet.photos[0] ? pet.photos[0] : 'https://placehold.co/300x200/d4c4b0/6b5b4f?text=🐾'}"
+                     alt="${pet.name}" loading="lazy">
+              </div>
+              <div class="pet-manage-content">
+                <div class="pet-manage-header">
+                  <span class="pet-manage-name">${pet.name}</span>
+                  <span class="pet-privacy-tag ${pet.isPublic ? 'public' : ''}">
+                    ${pet.isPublic ? '🌸 公开' : '🔒 私密'}
+                  </span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--color-text-light);">
+                  ${pet.type}${pet.breed ? ' · ' + pet.breed : ''}
+                </p>
+                <div class="pet-manage-actions">
+                  <button class="btn-view" onclick="viewPet('${pet.id}')">查看</button>
+                  <button class="btn-edit" onclick="editPet('${pet.id}')">编辑</button>
+                  <button class="btn-delete" onclick="deletePet('${pet.id}', '${pet.name}')">删除</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // 查看宠物
+        window.viewPet = function(petId) {
+          location.href = `pet-profile.html?id=${petId}`;
+        };
+
+        // 编辑宠物
+        window.editPet = function(petId) {
+          const pet = userPets.find(p => p.id === petId);
+          if (!pet) return;
+          sessionStorage.setItem('editingPet', JSON.stringify(pet));
+          location.href = `pet-create.html?edit=${petId}`;
+        };
+
+        // 删除宠物
+        window.deletePet = async function(petId, petName) {
+          if (confirm(`确定要删除"${petName}"的纪念吗？此操作不可恢复。`)) {
+            try {
+              await DataService.deletePet(petId);
+              showToast('已删除纪念', 'success');
+              loadUserPets();
+            } catch (err) {
+              showToast('删除失败', 'error');
+            }
+          }
+        };
+
+        // 选项卡切换
+        document.querySelectorAll('.profile-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            const tabName = tab.dataset.tab;
+            document.getElementById('petsTab').style.display = tabName === 'pets' ? 'block' : 'none';
+            document.getElementById('followingTab').style.display = tabName === 'following' ? 'block' : 'none';
+            document.getElementById('footprintsTab').style.display = tabName === 'footprints' ? 'block' : 'none';
+            document.getElementById('settingsTab').style.display = tabName === 'settings' ? 'block' : 'none';
+
+            // 加载对应标签页数据
+            if (tabName === 'following') loadFollowingList();
+            if (tabName === 'footprints') loadFootprints();
+          });
+        });
+
+        // ==================== 关注列表功能 ====================
+        let followingData = [];
+        let followingFilter = 'all';
+
+        // 加载关注列表
+        async function loadFollowingList() {
+          const container = document.getElementById('followingGrid');
+          if (!container) return;
+
+          // 显示加载状态
+          container.innerHTML = '<div style="text-align:center;padding:40px;">加载中...</div>';
+
+          try {
+            // 从后端API获取关注列表
+            const response = await DataService.getFollowing ? await DataService.getFollowing(followingFilter) : null;
+
+            if (response && response.following) {
+              followingData = response.following;
+              updateFollowingCounts(response.counts);
+            } else {
+              // 使用模拟数据（API未实现时）
+              followingData = getMockFollowingData();
+              updateFollowingCounts({ total: 0, dogs: 0, cats: 0, users: 0 });
+            }
+
+            renderFollowingList();
+          } catch (error) {
+            console.error('加载关注列表失败:', error);
+            container.innerHTML = `
+              <div class="empty-state">
+                <span class="empty-state-icon">💫</span>
+                <h4>加载失败</h4>
+                <p>请稍后重试</p>
+              </div>
+            `;
+          }
+        }
+
+        // 更新关注计数
+        function updateFollowingCounts(counts) {
+          document.getElementById('countAll').textContent = `(${counts.total || 0})`;
+          document.getElementById('countDog').textContent = `(${counts.dogs || 0})`;
+          document.getElementById('countCat').textContent = `(${counts.cats || 0})`;
+          document.getElementById('countUser').textContent = `(${counts.users || 0})`;
+        }
+
+        // 渲染关注列表
+        function renderFollowingList() {
+          const container = document.getElementById('followingGrid');
+
+          // 筛选数据
+          const filteredData = followingFilter === 'all'
+            ? followingData
+            : followingData.filter(item => {
+                if (followingFilter === 'user') return item.type === 'user';
+                if (followingFilter === 'dog') return item.type === 'pet' && item.petType === 'dog';
+                if (followingFilter === 'cat') return item.type === 'pet' && item.petType === 'cat';
+                return true;
+              });
+
+          if (filteredData.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <span class="empty-state-icon">💫</span>
+                <h4>还没有关注任何人</h4>
+                <p>"去墓园发现更多温暖的故事"</p>
+                <a href="memorial.html" class="btn btn-primary">探索墓园</a>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = filteredData.map(item => {
+            if (item.type === 'user') {
+              return renderUserFollowingCard(item);
+            } else {
+              return renderPetFollowingCard(item);
+            }
+          }).join('');
+        }
+
+        // 渲染用户关注卡片
+        function renderUserFollowingCard(user) {
+          const petsPreview = user.pets ? user.pets.slice(0, 3).map(pet => `
+            <div class="preview-pet" onclick="event.stopPropagation(); viewPet('${pet.id}')" title="${pet.name}">
+              ${pet.photo ? `<img src="${pet.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">` : '🐾'}
+            </div>
+          `).join('') : '';
+
+          return `
+            <div class="following-card">
+              <div class="following-avatar">
+                ${user.avatar ? `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : '👤'}
+              </div>
+              <div class="following-info">
+                <div class="following-name">${user.name}</div>
+                <div class="following-meta">关注${user.followingCount || 0}只宠物 | 粉丝${user.followerCount || 0}</div>
+                <div class="following-pets-preview">
+                  ${petsPreview}
+                </div>
+              </div>
+              <div class="following-actions">
+                <button class="btn-followed" onclick="unfollowUser('${user.id}')">已关注 ✓</button>
+                <button class="btn-visit" onclick="viewUserProfile('${user.targetId}')">访问主页</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 渲染宠物关注卡片
+        function renderPetFollowingCard(pet) {
+          return `
+            <div class="following-card">
+              <div class="following-avatar pet-avatar">
+                ${pet.avatar ? `<img src="${pet.avatar}" style="width:100%;height:100%;object-fit:cover;">` : '🐾'}
+              </div>
+              <div class="following-info">
+                <div class="following-name">${pet.name}</div>
+                <div class="following-meta">${pet.petType === 'dog' ? '🐕' : '🐱'} ${pet.breed || '未知品种'}${pet.petAge ? ' | ' + pet.petAge : ''}</div>
+                <div class="following-meta" style="color: var(--color-text-muted); font-style: italic;">"${pet.memorialText || ''}"</div>
+              </div>
+              <div class="following-actions">
+                <button class="btn-followed" onclick="unfollowPet('${pet.id}')">已关注 ✓</button>
+                <button class="btn-visit" onclick="viewPet('${pet.targetId}')">访问纪念</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 模拟关注数据
+        function getMockFollowingData() {
+          return [];
+        }
+
+        // 关注列表筛选切换
+        document.querySelectorAll('.following-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.following-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            followingFilter = tab.dataset.filter;
+            renderFollowingList();
+          });
+        });
+
+        // 取消关注（通用）
+        window.unfollow = async function(id, type) {
+          if (!confirm('确定要取消关注吗？')) return;
+
+          try {
+            if (DataService.unfollow) {
+              await DataService.unfollow(id);
+            }
+            followingData = followingData.filter(item => item.id !== id);
+            renderFollowingList();
+            showToast('已取消关注', 'success');
+          } catch (error) {
+            showToast('操作失败', 'error');
+          }
+        };
+
+        // 取消关注宠物（从关注列表）
+        window.unfollowPet = async function(followingId) {
+          if (!confirm('确定要取消关注吗？')) return;
+
+          try {
+            await DataService.unfollow(followingId);
+            followingData = followingData.filter(item => item.id !== followingId);
+            renderFollowingList();
+            showToast('已取消关注', 'success');
+          } catch (error) {
+            showToast('操作失败', 'error');
+          }
+        };
+
+        // 取消关注用户（从关注列表）
+        window.unfollowUser = async function(followingId) {
+          if (!confirm('确定要取消关注吗？')) return;
+
+          try {
+            await DataService.unfollow(followingId);
+            followingData = followingData.filter(item => item.id !== followingId);
+            renderFollowingList();
+            showToast('已取消关注', 'success');
+          } catch (error) {
+            showToast('操作失败', 'error');
+          }
+        };
+
+        // 访问用户主页（跳转查看该用户的公开纪念）
+        window.viewUserProfile = function(userId) {
+          location.href = `memorial.html?owner=${userId}`;
+        };
+
+        // ==================== 浏览足迹功能 ====================
+        let footprintsData = [];
+
+        // 加载浏览足迹（使用数据库）
+        async function loadFootprints() {
+          const container = document.getElementById('footprintsList');
+          if (!container) return;
+
+          try {
+            // 从数据库获取浏览足迹
+            const data = await DataService.getFootprints(1, 50);
+            footprintsData = data.footprints || [];
+            console.log('[Profile] 从数据库加载浏览足迹:', footprintsData.length, '条');
+          } catch (e) {
+            console.error('[Profile] 加载浏览足迹失败:', e);
+            footprintsData = [];
+          }
+
+          if (footprintsData.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <span class="empty-state-icon">👣</span>
+                <h4>还没有浏览记录</h4>
+                <p>"每一次拜访，都是一份思念"</p>
+                <a href="memorial.html" class="btn btn-primary">去墓园看看</a>
+              </div>
+            `;
+            return;
+          }
+
+          // 按时间分组
+          const groups = groupFootprintsByTime(footprintsData);
+
+          container.innerHTML = Object.entries(groups).map(([groupName, items]) => `
+            <div class="footprint-group">
+              <div class="footprint-group-title">${groupName}</div>
+              ${items.map(item => renderFootprintCard(item)).join('')}
+            </div>
+          `).join('');
+        }
+
+        // 按时间分组
+        function groupFootprintsByTime(footprints) {
+          const groups = {};
+          const now = new Date();
+
+          footprints.forEach(fp => {
+            // 兼容处理：可能是 viewedAt 或 createdAt
+            const timeValue = fp.viewedAt || fp.createdAt;
+            if (!timeValue) {
+              console.error('[Profile] 足迹没有时间字段:', fp);
+              return;
+            }
+            
+            const date = new Date(timeValue);
+            if (isNaN(date.getTime())) {
+              console.error('[Profile] 无效的时间格式:', timeValue, fp);
+              return;
+            }
+            
+            const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+
+            let groupName;
+            if (diffDays === 0) {
+              groupName = '今天';
+            } else if (diffDays === 1) {
+              groupName = '昨天';
+            } else if (diffDays < 7) {
+              const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+              groupName = weekdays[date.getDay()];
+            } else {
+              groupName = `${date.getMonth() + 1}月${date.getDate()}日`;
+            }
+
+            if (!groups[groupName]) groups[groupName] = [];
+            groups[groupName].push(fp);
+          });
+
+          return groups;
+        }
+
+        // 渲染足迹卡片
+        function renderFootprintCard(fp) {
+          // 兼容处理时间字段
+          const timeValue = fp.viewedAt || fp.createdAt;
+          const timeText = getTimeText(timeValue);
+
+          const interactionTags = [];
+          if (fp.interactions?.flower) interactionTags.push('<span class="footprint-tag">💐 已献花</span>');
+          if (fp.interactions?.candle) interactionTags.push('<span class="footprint-tag">🕯️ 已点烛</span>');
+          if (fp.interactions?.comment) interactionTags.push('<span class="footprint-tag">💬 已留言</span>');
+          if (fp.interactions?.share) interactionTags.push('<span class="footprint-tag">📤 已分享</span>');
+
+          return `
+            <div class="footprint-card" onclick="viewPet('${fp.petId}')">
+              <div class="footprint-image">
+                ${fp.petPhoto ? `<img src="${fp.petPhoto}" alt="${fp.petName}">` : '🐾'}
+              </div>
+              <div class="footprint-info">
+                <div class="footprint-header">
+                  <span class="footprint-name">${fp.petName}</span>
+                  <span class="footprint-time">${timeText}</span>
+                </div>
+                <div class="footprint-meta">
+                  ${fp.petType === 'dog' ? '🐕' : '🐱'} ${fp.petBreed || '未知品种'} | 主人：${fp.ownerName}
+                </div>
+                <div class="footprint-memorial">"${fp.memorialText || ''}"</div>
+                <div class="footprint-tags">
+                  ${interactionTags.join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // 获取时间文本
+        function getTimeText(timeValue) {
+          if (!timeValue) return '未知时间';
+          
+          const date = new Date(timeValue);
+          if (isNaN(date.getTime())) {
+            console.error('[Profile] 无效的时间格式:', timeValue);
+            return '未知时间';
+          }
+          
+          const now = new Date();
+          const diffMins = Math.floor((now - date) / (1000 * 60));
+
+          if (diffMins < 1) return '刚刚';
+          if (diffMins < 60) return `${diffMins}分钟前`;
+
+          const diffHours = Math.floor(diffMins / 60);
+          if (diffHours < 24) return `${diffHours}小时前`;
+
+          return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // 清空所有足迹（使用数据库）
+        window.clearAllFootprints = async function() {
+          if (!confirm('确定要清空所有浏览足迹吗？此操作不可恢复。')) return;
+
+          try {
+            // 逐个删除数据库中的足迹记录
+            for (const footprint of footprintsData) {
+              await DataService.deleteFootprint(footprint.petId);
+            }
+            footprintsData = [];
+            loadFootprints();
+            showToast('已清空浏览记录', 'success');
+          } catch (e) {
+            console.error('[Profile] 清空足迹失败:', e);
+            showToast('清空失败，请重试', 'error');
+          }
+        };
+
+        // 保存基本信息
+        document.getElementById('settingsForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const username = document.getElementById('settingUsername').value.trim();
+          const email = document.getElementById('settingEmail').value.trim();
+
+          if (!username || !email) {
+            showToast('请填写所有必填字段', 'error');
+            return;
+          }
+
+          // 更新用户数据
+          const users = DataService.getUsers();
+          const userIndex = users.findIndex(u => u.id === currentUser.id);
+
+          if (userIndex === -1) {
+            showToast('用户不存在', 'error');
+            return;
+          }
+
+          // 检查邮箱是否已被使用
+          if (email !== currentUser.email && users.find(u => u.email === email)) {
+            showToast('该邮箱已被使用', 'error');
+            return;
+          }
+
+          users[userIndex].username = username;
+          users[userIndex].email = email;
+          DataService.saveUsers(users);
+
+          // 更新本地存储
+          const updatedUser = { ...currentUser, username, email };
+          localStorage.setItem('user', JSON.stringify(updatedUser));
+          currentUser = updatedUser;
+
+          showToast('保存成功', 'success');
+          loadUserInfo();
+        });
+
+        // 修改密码
+        document.getElementById('passwordForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const currentPassword = document.getElementById('currentPassword').value;
+          const newPassword = document.getElementById('newPassword').value;
+          const confirmPassword = document.getElementById('confirmPassword').value;
+
+          if (!currentPassword || !newPassword || !confirmPassword) {
+            showToast('请填写所有必填字段', 'error');
+            return;
+          }
+
+          if (newPassword.length < 6) {
+            showToast('密码长度至少 6 位', 'error');
+            return;
+          }
+
+          if (newPassword !== confirmPassword) {
+            showToast('两次输入的新密码不一致', 'error');
+            return;
+          }
+
+          // 验证当前密码
+          const users = DataService.getUsers();
+          const user = users.find(u => u.id === currentUser.id);
+
+          const hashedCurrent = await DataService.hashPassword(currentPassword);
+          if (user.password !== hashedCurrent) {
+            showToast('当前密码错误', 'error');
+            return;
+          }
+
+          // 更新密码
+          user.password = await DataService.hashPassword(newPassword);
+          DataService.saveUsers(users);
+
+          showToast('密码修改成功', 'success');
+          document.getElementById('passwordForm').reset();
+        });
+
+        // 初始化 - 使用 DOMContentLoaded 确保外部脚本已加载
+        function init() {
+          if (isInitialized) return;
+          isInitialized = true;
+          console.log('[Profile] 页面初始化开始...');
+          loadUserInfo();
+          console.log('[Profile] 页面初始化完成');
+        }
+
+        // 如果 DOM 已加载则立即执行，否则等待 DOMContentLoaded
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          // DOM 已加载，但外部脚本可能还在加载，延迟执行
+          setTimeout(init, 0);
+        }
+      })();
+
+      // AvatarSelectorModal - 头像选择器弹窗控制
+      // 放在这里确保在 onclick 调用时已定义
+      window.AvatarSelectorModal = {
+        selectedAvatar: null,
+
+        init() {
+          if (typeof AvatarSelector !== 'undefined') {
+            AvatarSelector.init({
+              containerId: 'avatarSelector',
+              selectedAvatar: this.selectedAvatar || 'default-b1-paw',
+              onSelect: (avatar) => {
+                this.selectedAvatar = avatar.id;
+                const previewImg = document.querySelector('#modalAvatarPreview img');
+                if (previewImg) {
+                  previewImg.src = avatar.path;
+                }
+              }
+            });
+          }
+        },
+
+        open() {
+          const modal = document.getElementById('avatarSelectorModal');
+          if (modal) {
+            const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+            if (currentUser.avatar) {
+              const match = currentUser.avatar.match(/default-[^/]+\.svg/);
+              if (match) {
+                this.selectedAvatar = match[0].replace('.svg', '');
+              }
+            }
+            this.init();
+            const previewImg = document.querySelector('#modalAvatarPreview img');
+            if (previewImg && this.selectedAvatar) {
+              previewImg.src = `/images/avatars/${this.selectedAvatar}.svg`;
+            }
+            modal.classList.add('show');
+          }
+        },
+
+        close() {
+          const modal = document.getElementById('avatarSelectorModal');
+          if (modal) {
+            modal.classList.remove('show');
+          }
+        },
+
+        async confirm() {
+          if (!this.selectedAvatar) {
+            showToast('请选择一个头像', 'error');
+            return;
+          }
+          const avatarPath = `/images/avatars/${this.selectedAvatar}.svg`;
+          try {
+            // 使用 DataService API 更新用户头像
+            if (typeof DataService !== 'undefined' && DataService.updateUserProfile) {
+              const updatedUser = await DataService.updateUserProfile({ avatar: avatarPath });
+              
+              // 更新 localStorage 中的 user（保持同步）
+              localStorage.setItem('user', JSON.stringify(updatedUser));
+              
+              // 更新页面显示
+              if (typeof updateAvatarPreview === 'function') {
+                updateAvatarPreview(avatarPath);
+              }
+              const userAvatarEl = document.getElementById('userAvatar');
+              if (userAvatarEl) {
+                userAvatarEl.innerHTML = `<img src="${avatarPath}" alt="用户头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+              }
+              showToast('头像更新成功', 'success');
+              this.close();
+            } else {
+              showToast('数据服务不可用', 'error');
+            }
+          } catch (error) {
+            console.error('[AvatarSelectorModal] 更新头像失败:', error);
+            showToast('更新失败: ' + (error.message || '请重试'), 'error');
+          }
+        }
+      };
+    </script>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer footer-simple">
+    <p>&copy; 2024 彼念宠物纪念平台</p>
+  </footer>
+
+  <!-- 头像选择弹窗 -->
+  <div class="avatar-modal" id="avatarSelectorModal">
+    <div class="avatar-modal__content">
+      <div class="avatar-modal__header">
+        <h3 class="avatar-modal__title">选择头像</h3>
+        <button class="avatar-modal__close" onclick="AvatarSelectorModal.close()">&times;</button>
+      </div>
+      <div class="avatar-modal__preview">
+        <div class="avatar-preview--large" id="modalAvatarPreview">
+          <img src="/images/avatars/default-b1-paw.svg" alt="预览">
+        </div>
+      </div>
+      <div class="avatar-modal__body">
+        <div id="avatarSelector"></div>
+      </div>
+      <div class="avatar-modal__actions">
+        <button type="button" class="btn btn-secondary" onclick="AvatarSelectorModal.close()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="AvatarSelectorModal.confirm()">确认选择</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 头像裁剪弹窗 -->
+  <div class="modal-overlay" id="cropperModal" style="display: none;">
+    <div class="modal cropper-modal">
+      <div class="modal-header">
+        <h3>裁剪头像</h3>
+        <button class="modal-close" onclick="closeCropperModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cropper-area">
+          <img id="cropperImage" class="cropper-image" src="" alt="待裁剪图片">
+          <div class="cropper-controls">
+            <button onclick="rotateImage(-90)">↺ 左转</button>
+            <button onclick="rotateImage(90)">↻ 右转</button>
+            <button onclick="zoomImage(0.1)">+ 放大</button>
+            <button onclick="zoomImage(-0.1)">- 缩小</button>
+          </div>
+        </div>
+        <div class="cropper-preview-area">
+          <div class="preview-circle">
+            <img id="previewImage" src="" alt="预览">
+          </div>
+          <p class="preview-label">预览效果</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCropperModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmAvatarUpload()">确认上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 外部脚本引用（SPA路由会处理这些，保留在body底部） -->
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/avatar-selector.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,887 @@
+/**
+ * 彼念 - 交互体验优化 CSS组件
+ * @version 1.0
+ * 包含：页面动画、按钮加载态、表单验证、Toast组件、骨架屏、空状态设计
+ */
+
+/* ========================================
+   1. 页面进入动画
+   ======================================== */
+
+/* 淡入上滑效果 */
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 淡入效果 */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 缩放淡入 */
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 交错入场动画容器 */
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+
+.stagger-children > * {
+  animation: fadeInUp 0.4s ease-out both;
+}
+
+/* ========================================
+   2. 按钮加载状态
+   ======================================== */
+
+.btn-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btnSpin 0.8s linear infinite;
+}
+
+.btn-secondary.btn-loading::after {
+  border-color: rgba(184, 149, 106, 0.3);
+  border-top-color: var(--color-primary);
+}
+
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   3. 表单验证反馈
+   ======================================== */
+
+.form-input {
+  border: 2px solid var(--color-border);
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(184, 149, 106, 0.1);
+  outline: none;
+}
+
+.form-input.is-valid,
+.form-input.valid {
+  border-color: var(--color-secondary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a8b5a0'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+  padding-right: 40px;
+}
+
+.form-input.is-invalid,
+.form-input.invalid {
+  border-color: var(--color-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e8a598'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+  padding-right: 40px;
+}
+
+.form-error-message {
+  color: var(--color-accent);
+  font-size: 13px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.form-error-message::before {
+  content: '⚠️';
+  font-size: 12px;
+}
+
+/* ========================================
+   4. Toast提示组件
+   ======================================== */
+
+.toast-container {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 14px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  color: #fff;
+  background: rgba(74, 64, 53, 0.95);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  justify-content: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--success {
+  background: rgba(168, 181, 160, 0.95);
+}
+
+.toast--error {
+  background: rgba(232, 165, 152, 0.95);
+}
+
+.toast--info {
+  background: rgba(139, 157, 195, 0.95);
+}
+
+.toast-icon {
+  font-size: 16px;
+}
+
+/* ========================================
+   5. 骨架屏 (Skeleton Screen)
+   ======================================== */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0ebe3 25%,
+    #e8e0d5 50%,
+    #f0ebe3 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.skeleton-image {
+  width: 100%;
+  height: 200px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.skeleton-title {
+  width: 60%;
+  height: 20px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+}
+
+.skeleton-text {
+  width: 100%;
+  height: 14px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+.skeleton-text.short {
+  width: 40%;
+}
+
+.skeleton-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+/* 骨架屏列表 */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ========================================
+   6. 空状态设计 (Empty State)
+   ======================================== */
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-state__icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+  opacity: 0.8;
+  animation: float 3s ease-in-out infinite;
+}
+
+.empty-state__title {
+  font-size: 18px;
+  color: var(--color-text);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.empty-state__desc {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 24px;
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.empty-state__action {
+  margin-top: 8px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* 不同场景的空状态 */
+.empty-state--memorial .empty-state__icon::before { content: '🌸'; }
+.empty-state--timeline .empty-state__icon::before { content: '📖'; }
+.empty-state--message .empty-state__icon::before { content: '💌'; }
+.empty-state--search .empty-state__icon::before { content: '🔍'; }
+.empty-state--notification .empty-state__icon::before { content: '🔔'; }
+
+/* ========================================
+   7. 错误状态设计 (Error State)
+   ======================================== */
+
+.error-state {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.error-state__icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+}
+
+.error-state__title {
+  font-size: 18px;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.error-state__desc {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.error-state__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ========================================
+   8. 微交互细节
+   ======================================== */
+
+/* 悬浮提升效果 */
+.hover-lift {
+  transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(74, 64, 53, 0.12);
+}
+
+/* 卡片悬停效果 */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(74, 64, 53, 0.12);
+}
+
+/* 按钮点击反馈 */
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* 链接下划线动画 */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* 图片悬停缩放 */
+.img-zoom {
+  overflow: hidden;
+}
+
+.img-zoom img {
+  transition: transform 0.5s ease;
+}
+
+.img-zoom:hover img {
+  transform: scale(1.05);
+}
+
+/* 脉冲动画（用于通知点） */
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(232, 165, 152, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(232, 165, 152, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 165, 152, 0);
+  }
+}
+
+/* 摇晃动画（用于错误提示） */
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+/* ========================================
+   9. 进度指示器
+   ======================================== */
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.step-dot.completed {
+  background: var(--color-secondary);
+  color: #fff;
+}
+
+.step-dot.active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(184, 149, 106, 0.2);
+}
+
+.step-line {
+  width: 40px;
+  height: 2px;
+  background: var(--color-border);
+  transition: all 0.3s ease;
+}
+
+.step-line.completed {
+  background: var(--color-secondary);
+}
+
+/* ========================================
+   10. 页面过渡效果
+   ======================================== */
+
+.page-transition-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.3s ease;
+}
+
+.page-transition-exit {
+  opacity: 1;
+}
+
+.page-transition-exit-active {
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+/* ========================================
+   11. 触摸涟漪效果 (P0)
+   ======================================== */
+
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(184, 149, 106, 0.3);
+  transform: scale(0);
+  animation: rippleEffect 0.65s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleEffect {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* 涟漪颜色变体 */
+.ripple--flower {
+  background: rgba(212, 184, 150, 0.35);
+}
+
+.ripple--candle {
+  background: rgba(255, 208, 128, 0.4);
+}
+
+.ripple--blessing {
+  background: rgba(255, 245, 224, 0.5);
+}
+
+.ripple--message {
+  background: rgba(168, 181, 160, 0.35);
+}
+
+/* ========================================
+   12. SVG 图标系统 (P0)
+   ======================================== */
+
+/* 图标基础样式 */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.icon--sm { width: 16px; height: 16px; }
+.icon--md { width: 24px; height: 24px; }
+.icon--lg { width: 32px; height: 32px; }
+.icon--xl { width: 48px; height: 48px; }
+
+/* ========================================
+   13. 蜡烛摇曳动画 (P1)
+   ======================================== */
+
+.candle-lit {
+  position: relative;
+}
+
+.candle-flame {
+  position: absolute;
+  top: -55px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.flame-outer {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 45px;
+  background: linear-gradient(to top, #FFD080 0%, #FFB347 40%, #FF8C00 70%, transparent 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flameSway 0.8s ease-in-out infinite alternate;
+  filter: blur(1px);
+}
+
+.flame-middle {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 30px;
+  background: linear-gradient(to top, #FFF5E0 0%, #FFD080 50%, transparent 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flameSway 0.6s ease-in-out infinite alternate;
+}
+
+.flame-core {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 18px;
+  background: linear-gradient(to top, #FFFFFF 0%, #FFF8E7 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flameSway 0.4s ease-in-out infinite alternate;
+}
+
+.flame-glow {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(255, 208, 128, 0.35) 0%, rgba(255, 180, 80, 0.15) 40%, transparent 70%);
+  animation: glowPulse 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.flame-sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #FFF5E0;
+  border-radius: 50%;
+  opacity: 0;
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+.flame-sparkle:nth-child(5) {
+  top: -8px;
+  left: 50%;
+  animation-delay: 0s;
+}
+
+.flame-sparkle:nth-child(6) {
+  top: -12px;
+  left: 30%;
+  animation-delay: 0.5s;
+}
+
+.flame-sparkle:nth-child(7) {
+  top: -10px;
+  left: 70%;
+  animation-delay: 1s;
+}
+
+@keyframes flameSway {
+  from {
+    transform: translateX(-50%) rotate(-6deg) scaleY(1);
+  }
+  to {
+    transform: translateX(-50%) rotate(6deg) scaleY(1.05);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.2);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+/* ========================================
+   14. 照片墙浮动动画 (P1)
+   ======================================== */
+
+.photo-float-wrapper {
+  animation: photoFloat ease-in-out infinite alternate;
+  transition: transform 0.4s ease, box-shadow 0.4s ease, z-index 0s;
+}
+
+.photo-float-wrapper:hover {
+  animation-play-state: paused;
+  transform: scale(1.08) translateY(-8px);
+  z-index: 10;
+  box-shadow: 0 16px 40px rgba(74, 64, 53, 0.18);
+}
+
+/* 相邻照片错开动画相位 */
+.photo-float-wrapper:nth-child(2n) {
+  animation-duration: 4s;
+  animation-delay: 0.5s;
+}
+
+.photo-float-wrapper:nth-child(3n) {
+  animation-duration: 3.5s;
+  animation-delay: 1s;
+}
+
+.photo-float-wrapper:nth-child(4n) {
+  animation-duration: 4.5s;
+  animation-delay: 1.5s;
+}
+
+.photo-float-wrapper:nth-child(5n) {
+  animation-duration: 3.8s;
+  animation-delay: 0.8s;
+}
+
+@keyframes photoFloat {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* 宠物卡片浮动 */
+.pet-card-float {
+  animation: cardFloat ease-in-out infinite alternate;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.pet-card-float:hover {
+  animation-play-state: paused;
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(74, 64, 53, 0.12);
+}
+
+.pet-card-float:nth-child(2n) {
+  animation-duration: 3.8s;
+  animation-delay: 0.6s;
+}
+
+.pet-card-float:nth-child(3n) {
+  animation-duration: 4.2s;
+  animation-delay: 1.2s;
+}
+
+.pet-card-float:nth-child(4n) {
+  animation-duration: 3.5s;
+  animation-delay: 0.3s;
+}
+
+@keyframes cardFloat {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+/* ========================================
+   15. 献花/点烛按钮 (T-054)
+   ======================================== */
+
+.tribute-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-light);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: visible;
+  backdrop-filter: blur(4px);
+}
+
+.tribute-btn:hover {
+  border-color: var(--color-primary-light);
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.05);
+}
+
+.tribute-btn:active {
+  transform: scale(0.95);
+}
+
+.tribute-btn--flower:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.tribute-btn--candle:hover {
+  border-color: #e8c47c;
+  color: #8b6914;
+}
+
+.tribute-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.tribute-count {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  min-width: 14px;
+  text-align: left;
+}
+
+/* 数字 pop 动效 */
+@keyframes countPop {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.4); color: var(--color-primary); }
+  100% { transform: scale(1); }
+}
+
+.count-pop {
+  animation: countPop 0.4s ease-out;
+}
+
+/* 按钮弹跳 */
+@keyframes btnBounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(0.88); }
+  60%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.btn-bounce {
+  animation: btnBounce 0.35s ease-out;
+}
+
+/* 花瓣粒子 */
+@keyframes petalRise {
+  0%   {
+    opacity: 0.9;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), -80px) rotate(180deg) scale(0.4);
+  }
+}
+
+.petal-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  animation: petalRise 1s ease-out forwards;
+}

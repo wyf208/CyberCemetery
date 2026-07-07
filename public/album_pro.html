@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子纪念册 - 彼念</title>
+<link rel="stylesheet" href="css/album_pro.css">
+</head>
+<body>
+<div id="album-app">
+  <div class="album-header">
+    <div class="album-brand">彼念</div>
+    <div class="album-page-indicator"><span class="current" id="current-page">1</span> / <span id="total-pages">8</span></div>
+    <div class="album-actions">
+      <button class="album-btn" id="auto-btn">自动</button>
+      <button class="album-btn primary" id="export-btn">导出</button>
+      <button class="album-btn" id="close-btn">关闭</button>
+    </div>
+  </div>
+  <div class="album-container">
+    <div class="slides" id="slides"></div>
+    <div class="arrow arrow-left" id="prev-btn">‹</div>
+    <div class="arrow arrow-right" id="next-btn">›</div>
+  </div>
+  <div class="page-dots" id="page-dots"></div>
+  <div id="auto-progress"></div>
+</div>
+<div id="loading"><div id="loading-icon">🐾</div><div>正在加载纪念册...</div></div>
+<div id="error" style="display:none"><div style="font-size:56px">💔</div><div id="error-msg" style="margin-top:16px">加载失败</div><button class="album-btn" onclick="history.back()" style="margin-top:24px">返回</button></div>
+<div id="toast"></div>
+<script src="js/album_pro.js"></script>
+</body>
+</html>

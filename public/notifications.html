@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消息中心 - 彼念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .notifications-page {
+      background: var(--color-bg);
+      min-height: 100vh;
+    }
+
+    .notifications-main {
+      padding: 120px var(--spacing-xl) var(--spacing-3xl);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .notifications-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .notifications-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.75rem;
+      color: var(--color-primary-dark);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .notifications-title .badge {
+      background: var(--color-accent);
+      color: white;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    .notifications-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+
+    .btn-text {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: none;
+      background: transparent;
+      color: var(--color-text-light);
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+
+    .btn-text:hover {
+      background: var(--color-bg-warm);
+      color: var(--color-primary);
+    }
+
+    .notification-filters {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .filter-btn {
+      padding: var(--spacing-sm) var(--spacing-lg);
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-card);
+      color: var(--color-text-light);
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: var(--radius-full);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .notifications-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .notification-item {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-lg);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      border-left: 4px solid var(--color-border);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .notification-item:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateX(4px);
+    }
+
+    .notification-item.unread {
+      border-left-color: var(--color-primary);
+      background: linear-gradient(to right, #faf8f5, var(--color-bg-card));
+    }
+
+    .notification-item.upcoming {
+      border-left-color: #4a9b8e;
+    }
+
+    .notification-item.today {
+      border-left-color: var(--color-accent);
+    }
+
+    .notification-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .notification-icon.birthday {
+      background: #fff3e0;
+    }
+
+    .notification-icon.memorial {
+      background: #f3e5f5;
+    }
+
+    .notification-icon.anniversary {
+      background: #e3f2fd;
+    }
+
+    .notification-icon.adoption {
+      background: #e8f5e9;
+    }
+
+    .notification-icon.hundred-day {
+      background: #fce4ec;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .notification-title {
+      font-weight: 500;
+      color: var(--color-text);
+      font-size: 1rem;
+    }
+
+    .notification-item.unread .notification-title {
+      color: var(--color-primary-dark);
+    }
+
+    .notification-time {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .notification-message {
+      color: var(--color-text-light);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .notification-pet {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      font-size: 0.85rem;
+      color: var(--color-primary);
+      background: var(--color-bg-warm);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--radius-sm);
+    }
+
+    .notification-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-md);
+    }
+
+    .notification-actions button {
+      padding: var(--spacing-xs) var(--spacing-md);
+      border: 1px solid var(--color-border);
+      background: transparent;
+      color: var(--color-text-light);
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+
+    .notification-actions button:hover {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .notification-actions button.btn-primary {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .notification-actions button.btn-primary:hover {
+      background: var(--color-primary-dark);
+    }
+
+    .empty-notifications {
+      text-align: center;
+      padding: var(--spacing-3xl);
+      color: var(--color-text-muted);
+    }
+
+    .empty-notifications-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .empty-notifications h3 {
+      font-family: 'Noto Serif SC', serif;
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .reminder-types-info {
+      background: var(--color-bg-card);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .reminder-types-info h4 {
+      font-size: 1rem;
+      margin-bottom: var(--spacing-md);
+      color: var(--color-text);
+    }
+
+    .reminder-type-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing-sm);
+    }
+
+    .reminder-type-item {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: 0.9rem;
+      color: var(--color-text-light);
+    }
+
+    .reminder-type-item span:first-child {
+      font-size: 1.2rem;
+    }
+
+    @media (max-width: 768px) {
+      .notifications-main {
+        padding: 100px var(--spacing-md) var(--spacing-2xl);
+      }
+
+      .notifications-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-md);
+      }
+
+      .notification-filters {
+        overflow-x: auto;
+        padding-bottom: var(--spacing-sm);
+      }
+
+      .notification-item {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      .notification-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body class="notifications-page">
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" onclick="return handleMyMemorial(event)">我的纪念</a></li>
+        <li id="userNavItem"><a href="login.html">登录</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="notifications-main">
+    <div class="notifications-header">
+      <h1 class="notifications-title">
+        🔔 消息中心
+        <span class="badge" id="unreadCount" style="display: none;">0</span>
+      </h1>
+      <div class="notifications-actions">
+        <button class="btn-text" onclick="markAllAsRead()">全部已读</button>
+        <button class="btn-text" onclick="generateReminders()" style="color: var(--color-primary);">刷新提醒</button>
+      </div>
+    </div>
+
+    <!-- 提醒类型说明 -->
+    <div class="reminder-types-info">
+      <h4>💝 我们会为您记住这些重要的日子</h4>
+      <div class="reminder-type-list">
+        <div class="reminder-type-item">
+          <span>🎂</span>
+          <span>生日提醒（提前3天）</span>
+        </div>
+        <div class="reminder-type-item">
+          <span>🌈</span>
+          <span>忌日提醒（提前7天）</span>
+        </div>
+        <div class="reminder-type-item">
+          <span>🏠</span>
+          <span>领养纪念（提前3天）</span>
+        </div>
+        <div class="reminder-type-item">
+          <span>💯</span>
+          <span>百日祭（第100天）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="notification-filters">
+      <button class="filter-btn active" data-filter="all" onclick="filterNotifications('all')">全部</button>
+      <button class="filter-btn" data-filter="unread" onclick="filterNotifications('unread')">未读</button>
+      <button class="filter-btn" data-filter="upcoming" onclick="filterNotifications('upcoming')">即将到来</button>
+      <button class="filter-btn" data-filter="today" onclick="filterNotifications('today')">今天</button>
+    </div>
+
+    <!-- 通知列表 -->
+    <div class="notifications-list" id="notificationsList">
+      <!-- 动态加载 -->
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer footer-simple">
+    <p>&copy; 2024 彼念宠物纪念平台</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script>
+    let currentUser = null;
+    let allReminders = [];
+    let currentFilter = 'all';
+
+    // 检查登录
+    function checkLogin() {
+      currentUser = JSON.parse(localStorage.getItem('user'));
+      if (!currentUser) {
+        showToast('请先登录', 'error');
+        setTimeout(() => location.href = 'login.html', 1500);
+        return false;
+      }
+      return true;
+    }
+
+    // 加载提醒列表
+    async function loadReminders() {
+      if (!checkLogin()) return;
+
+      try {
+        // 获取用户的所有提醒
+        allReminders = ReminderService.getUserReminders(currentUser.id);
+        renderNotifications();
+        updateUnreadCount();
+      } catch (err) {
+        console.error('加载提醒失败:', err);
+        showToast('加载失败，请重试', 'error');
+      }
+    }
+
+    // 渲染通知列表
+    function renderNotifications() {
+      const container = document.getElementById('notificationsList');
+
+      // 应用筛选
+      let filtered = allReminders;
+      if (currentFilter === 'unread') {
+        filtered = allReminders.filter(r => !r.isRead);
+      } else if (currentFilter === 'upcoming') {
+        filtered = allReminders.filter(r => r.daysUntil > 0);
+      } else if (currentFilter === 'today') {
+        filtered = allReminders.filter(r => r.daysUntil === 0);
+      }
+
+      // 按日期排序
+      filtered.sort((a, b) => {
+        // 未读优先
+        if (a.isRead !== b.isRead) return a.isRead ? 1 : -1;
+        // 然后按日期远近
+        return a.daysUntil - b.daysUntil;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-notifications">
+            <div class="empty-notifications-icon">📭</div>
+            <h3>暂无消息</h3>
+            <p>重要的日子快到的时候，我们会提醒您 💝</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(reminder => {
+        const config = ReminderService.reminderTypeConfig[reminder.type];
+        const isToday = reminder.daysUntil === 0;
+        const isUpcoming = reminder.daysUntil > 0 && reminder.daysUntil <= 7;
+
+        let itemClass = 'notification-item';
+        if (!reminder.isRead) itemClass += ' unread';
+        if (isToday) itemClass += ' today';
+        else if (isUpcoming) itemClass += ' upcoming';
+
+        const timeText = isToday ? '就在今天' : `还有 ${reminder.daysUntil} 天`;
+
+        return `
+          <div class="${itemClass}" onclick="viewReminder('${reminder.id}')">
+            <div class="notification-icon ${reminder.type}">
+              ${config.icon}
+            </div>
+            <div class="notification-content">
+              <div class="notification-header">
+                <span class="notification-title">${reminder.title}</span>
+                <span class="notification-time">${timeText}</span>
+              </div>
+              <p class="notification-message">${reminder.message}</p>
+              <span class="notification-pet">🐾 ${reminder.petName}</span>
+              <div class="notification-actions" onclick="event.stopPropagation()">
+                <button onclick="visitPet('${reminder.petId}')">去纪念页</button>
+                <button class="btn-primary" onclick="completeReminder('${reminder.id}')">${isToday ? '纪念Ta' : '知道了'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 更新未读数
+    function updateUnreadCount() {
+      const unread = allReminders.filter(r => !r.isRead).length;
+      const badge = document.getElementById('unreadCount');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.style.display = 'inline';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // 筛选通知
+    function filterNotifications(filter) {
+      currentFilter = filter;
+
+      // 更新按钮状态
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+
+      renderNotifications();
+    }
+
+    // 查看提醒详情
+    function viewReminder(reminderId) {
+      const reminder = allReminders.find(r => r.id === reminderId);
+      if (!reminder) return;
+
+      // 标记为已读
+      if (!reminder.isRead) {
+        ReminderService.markAsRead(currentUser.id, reminderId);
+        reminder.isRead = true;
+        renderNotifications();
+        updateUnreadCount();
+      }
+    }
+
+    // 访问宠物纪念页
+    function visitPet(petId) {
+      location.href = `pet-profile.html?id=${petId}`;
+    }
+
+    // 完成提醒
+    function completeReminder(reminderId) {
+      ReminderService.markAsRead(currentUser.id, reminderId);
+      const reminder = allReminders.find(r => r.id === reminderId);
+      if (reminder) {
+        reminder.isRead = true;
+      }
+      renderNotifications();
+      updateUnreadCount();
+      showToast('已记录您的思念 💝', 'success');
+    }
+
+    // 标记全部已读
+    function markAllAsRead() {
+      if (allReminders.every(r => r.isRead)) {
+        showToast('没有未读消息', 'info');
+        return;
+      }
+
+      ReminderService.markAllAsRead(currentUser.id);
+      allReminders.forEach(r => r.isRead = true);
+      renderNotifications();
+      updateUnreadCount();
+      showToast('已全部标记为已读', 'success');
+    }
+
+    // 生成提醒（手动触发）
+    function generateReminders() {
+      if (!currentUser) return;
+
+      showToast('正在生成提醒...', 'info');
+      const count = ReminderService.generateReminders(currentUser.id);
+
+      // 重新加载
+      allReminders = ReminderService.getUserReminders(currentUser.id);
+      renderNotifications();
+      updateUnreadCount();
+
+      if (count > 0) {
+        showToast(`已生成 ${count} 条新提醒`, 'success');
+      } else {
+        showToast('暂无需提醒的事项', 'info');
+      }
+    }
+
+    // 初始化
+    if (checkLogin()) {
+      loadReminders();
+    }
+  </script>
+</body>
+</html>

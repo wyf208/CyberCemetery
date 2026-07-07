@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>彼念 - 永恒的宠物纪念平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20240101">
+  <script src="js/app.js?v=20240101"></script>
+  <script src="data-service.js?v=20240101"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="24" height="24">
+            <path d="M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM8 18c-2.2 0-4 1.8-4 4 0 1.7 1 3.2 2.5 3.9-.4.8-.6 1.7-.6 2.6 0 .8.2 1.6.5 2.3.5-.8 1.2-1.4 2-1.8.8.4 1.5 1 2 1.8.3-.7.5-1.5.5-2.3 0-.9-.2-1.8-.6-2.6C13.4 24 14.4 22.5 14.4 20.8c0-2.2-1.8-4-4-4z"/>
+          </svg>
+        </span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="active">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" onclick="return handleMyMemorial(event)">我的纪念</a></li>
+        <li id="userNavItem"><a href="login.html">登录</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 首页英雄区 -->
+  <header class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">每一只宠物<br>都值得我们永远铭记</h1>
+      <p class="hero-subtitle">为离去的毛孩子创建一座永恒的数字纪念碑<br>让爱与思念跨越时空，永不消逝</p>
+      <div class="hero-actions">
+        <a href="pet-create.html" class="btn btn-primary" onclick="return handleMyMemorial(event)">我的纪念</a>
+        <a href="memorial.html" class="btn btn-secondary">浏览纪念墓园</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-elements">
+        <span class="float-item" style="--delay:0s">🐕</span>
+        <span class="float-item" style="--delay:0.5s">🐈</span>
+        <span class="float-item" style="--delay:1s">🐰</span>
+        <span class="float-item" style="--delay:1.5s">🦜</span>
+        <span class="float-item" style="--delay:2s">🐹</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 纪念日提醒预览（登录用户显示） -->
+  <section class="reminders-preview-section" id="remindersSection" style="display: none;">
+    <div class="section-container">
+      <div class="reminders-preview" id="remindersPreview">
+        <!-- 动态加载 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 入驻宠物群像浮现动效 -->
+  <section class="pets-ghost-section" id="petsGhostSection">
+    <div class="pets-ghost-container">
+      <div class="pets-ghost-inner">
+        <!-- 动态生成的宠物头像轮廓将在这里渲染 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 统计数据 -->
+  <section class="stats-section">
+    <div class="stats-container">
+      <div class="stat-item">
+        <span class="stat-number" id="petCount">0</span>
+        <span class="stat-label">已创建纪念</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="userCount">0</span>
+        <span class="stat-label">注册用户</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="tributeCount">0</span>
+        <span class="stat-label">献花点烛</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能介绍 -->
+  <section class="features-section">
+    <div class="section-container">
+      <h2 class="section-title">我们能为您做什么</h2>
+      <div class="features-grid">
+        <div class="feature-card ripple-container">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h3>记录美好回忆</h3>
+          <p>上传宠物的照片和故事，永久保存那些珍贵的瞬间</p>
+        </div>
+        <div class="feature-card ripple-container">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <h3>专属纪念空间</h3>
+          <p>为每一只宠物创建独特的纪念页面，展示它的一生</p>
+        </div>
+        <div class="feature-card ripple-container">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2a3 3 0 0 0 0 6 3 3 0 0 0 0-6z"/>
+              <path d="M12 16a3 3 0 0 0 0 6 3 3 0 0 0 0-6z"/>
+              <path d="M2 12a3 3 0 0 0 6 0 3 3 0 0 0-6 0z"/>
+              <path d="M16 12a3 3 0 0 0 6 0 3 3 0 0 0-6 0z"/>
+            </svg>
+          </div>
+          <h3>寄托哀思</h3>
+          <p>献花、点烛、留言，用温暖的方式表达思念</p>
+        </div>
+        <div class="feature-card ripple-container">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </div>
+          <h3>社区温暖相伴</h3>
+          <p>与理解你的人分享故事，在彼此的陪伴中疗愈</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新纪念 -->
+  <section class="latest-section">
+    <div class="section-container">
+      <h2 class="section-title">最新纪念</h2>
+      <div class="pets-grid" id="latestPets">
+        <!-- 动态加载 -->
+      </div>
+      <div class="section-action">
+        <a href="memorial.html" class="btn btn-outline">查看更多</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 智能推荐（移至底部） -->
+  <section class="recommended-section" id="recommendedSection" style="display: none;">
+    <div class="section-container">
+      <h2 class="section-title">🌟 为您推荐</h2>
+      <p class="section-subtitle" id="recommendedSubtitle">根据您的浏览记录推荐</p>
+      <div class="pets-grid" id="recommendedPets">
+        <!-- 动态加载 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="24" height="24">
+            <path d="M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM8 18c-2.2 0-4 1.8-4 4 0 1.7 1 3.2 2.5 3.9-.4.8-.6 1.7-.6 2.6 0 .8.2 1.6.5 2.3.5-.8 1.2-1.4 2-1.8.8.4 1.5 1 2 1.8.3-.7.5-1.5.5-2.3 0-.9-.2-1.8-.6-2.6C13.4 24 14.4 22.5 14.4 20.8c0-2.2-1.8-4-4-4z"/>
+          </svg>
+        </span>
+        <span class="logo-text">彼念</span>
+        <p>让爱永恒，让思念有处安放</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="memorial.html">纪念墓园</a>
+        <a href="pet-create.html">创建纪念</a>
+      </div>
+      <div class="footer-copyright">
+        <p>&copy; 2024 彼念宠物纪念平台 - 第一阶段Demo版本</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+
+  <!-- 登录引导弹窗 -->
+  <div class="login-guide-modal" id="loginGuideModal" style="display: none;">
+    <div class="login-guide-content">
+      <span class="login-guide-close" onclick="closeLoginGuide()">&times;</span>
+      <div class="login-guide-icon">🐾</div>
+      <h3>请先登录</h3>
+      <p>创建纪念需要登录账号<br>登录后可以：</p>
+      <ul class="login-guide-features">
+        <li>📝 为您的宠物创建专属纪念</li>
+        <li>💝 献花点烛表达思念</li>
+        <li>💌 记录珍贵的回忆</li>
+        <li>🌈 与社区分享温暖的故事</li>
+      </ul>
+      <div class="login-guide-actions">
+        <button class="btn btn-secondary" onclick="closeLoginGuide()">稍后再说</button>
+        <a href="login.html" class="btn btn-primary">立即登录</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日提醒弹窗 -->
+  <div class="today-reminder-modal" id="todayReminderModal" style="display: none;">
+    <div class="today-reminder-content">
+      <span class="today-reminder-close" onclick="closeTodayReminder()">&times;</span>
+      <div class="today-reminder-icon">💝</div>
+      <h3 id="todayReminderTitle">今天是个特别的日子</h3>
+      <p id="todayReminderMessage"></p>
+      <div class="today-reminder-actions">
+        <button class="btn btn-secondary" onclick="closeTodayReminder()">稍后再说</button>
+        <button class="btn btn-primary" id="todayReminderBtn" onclick="goToTodayPet()">去纪念Ta</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .today-reminder-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: var(--spacing-md);
+    }
+
+    .today-reminder-content {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-2xl);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .today-reminder-close {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-text-light);
+    }
+
+    .today-reminder-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .today-reminder-content h3 {
+      font-family: 'Noto Serif SC', serif;
+      color: var(--color-primary-dark);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .today-reminder-content p {
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-xl);
+      line-height: 1.6;
+    }
+
+    .today-reminder-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: center;
+    }
+
+    .reminders-preview {
+      background: linear-gradient(135deg, #faf8f5 0%, #f5f0e8 100%);
+      padding: var(--spacing-lg) var(--spacing-xl);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .reminders-preview h4 {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin-bottom: var(--spacing-md);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+
+    .reminder-preview-item {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reminder-preview-item:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reminder-preview-icon {
+      font-size: 1.5rem;
+    }
+
+    .reminder-preview-content {
+      flex: 1;
+    }
+
+    .reminder-preview-pet {
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .reminder-preview-text {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    .reminder-preview-days {
+      font-size: 0.85rem;
+      color: var(--color-primary);
+      font-weight: 500;
+    }
+
+    /* 登录引导弹窗样式 */
+    .login-guide-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: var(--spacing-md);
+    }
+
+    .login-guide-content {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-2xl);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    .login-guide-close {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-text-light);
+      transition: color 0.2s ease;
+    }
+
+    .login-guide-close:hover {
+      color: var(--color-text);
+    }
+
+    .login-guide-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .login-guide-content h3 {
+      font-family: 'Noto Serif SC', serif;
+      color: var(--color-primary-dark);
+      margin-bottom: var(--spacing-sm);
+      font-size: 1.5rem;
+    }
+
+    .login-guide-content > p {
+      color: var(--color-text-light);
+      margin-bottom: var(--spacing-lg);
+      line-height: 1.6;
+    }
+
+    .login-guide-features {
+      list-style: none;
+      text-align: left;
+      background: var(--color-bg-warm);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .login-guide-features li {
+      padding: var(--spacing-xs) 0;
+      color: var(--color-text);
+      font-size: 0.95rem;
+    }
+
+    .login-guide-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: center;
+    }
+
+    .login-guide-actions .btn {
+      flex: 1;
+    }
+
+    /* ========== 入驻宠物群像浮现动效 ========== */
+    .pets-ghost-section {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .pets-ghost-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .pets-ghost-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      height: 160px;
+    }
+
+    .ghost-pet {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      box-shadow: 0 4px 20px rgba(139,115,85,0.15);
+      animation: ghostFadeIn var(--ghost-duration) ease-out infinite;
+    }
+
+    /* 匀速渐入浮现动画 - 由小变大 */
+    @keyframes ghostFadeIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.2);
+        filter: brightness(0.4);
+      }
+      35% {
+        opacity: 0;
+        transform: scale(0.3);
+        filter: brightness(0.4);
+      }
+      60% {
+        opacity: 0.85;
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      85% {
+        opacity: 0.5;
+        transform: scale(1.08);
+        filter: brightness(0.85);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.2);
+        filter: brightness(0.4);
+      }
+    }
+
+    /* 星星点缀粒子 */
+    .ghost-sparkle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #FFF5E0;
+      border-radius: 50%;
+      box-shadow: 0 0 8px 3px rgba(255,240,200,0.5);
+      animation: sparkleGlow 6s ease-in-out infinite;
+    }
+
+    @keyframes sparkleGlow {
+      0%, 100% { opacity: 0; transform: scale(0.3); }
+      40% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 1; transform: scale(1.2); }
+      60% { opacity: 0.8; transform: scale(0.9); }
+      70% { opacity: 0; transform: scale(0.3); }
+    }
+
+    .ghost-empty {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      opacity: 0;
+      animation: gentleEmpty 6s ease-in-out infinite;
+      font-family: 'Noto Serif SC', serif;
+      white-space: nowrap;
+    }
+
+    @keyframes gentleEmpty {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+
+    @media (max-width: 768px) {
+      .pets-ghost-section {
+        height: 140px;
+      }
+
+      .pets-ghost-inner {
+        height: 120px;
+      }
+
+      .ghost-pet {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    /* 智能推荐样式 */
+    .recommended-section {
+      background: linear-gradient(180deg, rgba(232, 213, 196, 0.1) 0%, rgba(232, 213, 196, 0.05) 100%);
+      padding: var(--spacing-2xl) 0;
+      margin: var(--spacing-xl) 0;
+    }
+
+    .recommended-section .section-title {
+      color: var(--color-primary-dark);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--color-text-muted);
+      margin-top: calc(var(--spacing-sm) * -1);
+      margin-bottom: var(--spacing-xl);
+      font-size: 0.9rem;
+    }
+  </style>
+
+  <script>
+    // 加载统计数据
+    async function loadStats() {
+      try {
+        const stats = await DataService.getStats();
+        document.getElementById('petCount').textContent = stats.petCount || 0;
+        document.getElementById('userCount').textContent = stats.userCount || 0;
+        document.getElementById('tributeCount').textContent = stats.tributeCount || 0;
+      } catch (error) {
+        console.error('加载统计数据失败:', error);
+        document.getElementById('petCount').textContent = '0';
+        document.getElementById('userCount').textContent = '0';
+        document.getElementById('tributeCount').textContent = '0';
+      }
+    }
+
+    // 加载最新纪念
+    async function loadLatestPets() {
+      try {
+        const result = await DataService.getPublicPets({}, 1);
+        const pets = result.pets || [];
+        const container = document.getElementById('latestPets');
+
+        const latestPets = pets.slice(0, 6);
+
+      if (latestPets.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <p style="color: var(--color-text-muted);">还没有公开纪念，<a href="pet-create.html" style="color: var(--color-primary);">创建第一个</a></p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = latestPets.map(pet => `
+        <div class="pet-card" onclick="location.href='pet-profile.html?id=${pet.id}'">
+          <div class="pet-card-image">
+            <img src="${pet.photos && pet.photos[0] ? pet.photos[0] : 'https://placehold.co/300x200/e8d5c4/8b7355?text=🐾'}"
+                 alt="${pet.name}" loading="lazy">
+          </div>
+          <div class="pet-card-content">
+            <h3 class="pet-name">${pet.name}</h3>
+            <p class="pet-breed">${pet.breed || pet.type}</p>
+            <div class="pet-stats">
+              <span>🌸 ${pet.flowers || 0}</span>
+              <span>🕯️ ${pet.candles || 0}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      } catch (error) {
+        console.error('加载最新纪念失败:', error);
+        document.getElementById('latestPets').innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <p style="color: var(--color-text-muted);">加载失败，请<a href="javascript:location.reload()" style="color: var(--color-primary);">刷新重试</a></p>
+          </div>
+        `;
+      }
+    }
+
+    // 加载纪念日提醒预览
+    function loadRemindersPreview() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || typeof ReminderService === 'undefined') return;
+
+      const section = document.getElementById('remindersSection');
+      const container = document.getElementById('remindersPreview');
+
+      const reminders = ReminderService.getUpcomingReminders(user.id, 3);
+
+      if (reminders.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+
+      const typeConfig = ReminderService.reminderTypeConfig;
+
+      container.innerHTML = `
+        <h4>📅 即将到来的纪念日</h4>
+        ${reminders.map(r => {
+          const config = typeConfig[r.type];
+          const daysText = r.daysUntil === 0 ? '就在今天' : `还有 ${r.daysUntil} 天`;
+          return `
+            <div class="reminder-preview-item" onclick="location.href='pet-profile.html?id=${r.petId}'">
+              <span class="reminder-preview-icon">${config.icon}</span>
+              <div class="reminder-preview-content">
+                <div class="reminder-preview-pet">${r.petName}</div>
+                <div class="reminder-preview-text">${r.title}</div>
+              </div>
+              <span class="reminder-preview-days">${daysText}</span>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    // 检查今日提醒
+    function checkTodayReminders() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || typeof ReminderService === 'undefined') return;
+
+      const todayReminders = ReminderService.getTodayReminders(user.id);
+
+      if (todayReminders.length > 0) {
+        const reminder = todayReminders[0];
+        const config = ReminderService.reminderTypeConfig[reminder.type];
+
+        document.getElementById('todayReminderTitle').textContent = reminder.title;
+        document.getElementById('todayReminderMessage').textContent = reminder.message;
+        document.getElementById('todayReminderBtn').setAttribute('data-pet-id', reminder.petId);
+        document.getElementById('todayReminderModal').style.display = 'flex';
+      }
+    }
+
+    // 关闭今日提醒弹窗
+    function closeTodayReminder() {
+      document.getElementById('todayReminderModal').style.display = 'none';
+    }
+
+    // 显示登录引导弹窗
+    function showLoginGuide() {
+      document.getElementById('loginGuideModal').style.display = 'flex';
+    }
+
+    // 关闭登录引导弹窗
+    function closeLoginGuide() {
+      document.getElementById('loginGuideModal').style.display = 'none';
+    }
+
+    // 检查登录状态并处理创建纪念按钮
+    function handleCreateMemorial(e) {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) {
+        e.preventDefault();
+        showLoginGuide();
+        return false;
+      }
+      return true;
+    }
+
+    // 处理"我的纪念"按钮
+    async function handleMyMemorial(e) {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) {
+        e.preventDefault();
+        showLoginGuide();
+        return false;
+      }
+
+      // 检查用户是否有已创建的纪念
+      try {
+        const pets = await DataService.getUserPets(user.id);
+        if (pets && pets.length > 0) {
+          // 已有纪念，跳转到第一个宠物的纪念页
+          e.preventDefault();
+          location.href = `pet-profile.html?id=${pets[0]._id}`;
+          return false;
+        }
+      } catch (error) {
+        console.error('检查用户纪念失败:', error);
+      }
+
+      // 没有纪念或出错，允许跳转到创建页面
+      return true;
+    }
+
+    // 跳转到今日宠物纪念页
+    function goToTodayPet() {
+      const petId = document.getElementById('todayReminderBtn').getAttribute('data-pet-id');
+      if (petId) {
+        location.href = `pet-profile.html?id=${petId}`;
+      }
+    }
+
+    // 点击弹窗外部关闭
+    document.getElementById('todayReminderModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeTodayReminder();
+      }
+    });
+
+    // 登录引导弹窗 - 点击外部关闭
+    document.getElementById('loginGuideModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeLoginGuide();
+      }
+    });
+
+    loadStats();
+    loadLatestPets();
+    updateNav();
+    loadRemindersPreview();
+    loadPetsGhost();
+    loadRecommendedPets();
+
+    // 延迟检查今日提醒（等待提醒服务初始化）
+    setTimeout(checkTodayReminders, 1000);
+
+    // ========== 入驻宠物群像浮现动效 ==========
+    async function loadPetsGhost() {
+      const section = document.getElementById('petsGhostSection');
+      const container = section.querySelector('.pets-ghost-inner');
+
+      try {
+        // 获取公开宠物列表（取前12只用于群像展示）
+        const result = await DataService.getPublicPets({}, 1);
+        const pets = result.pets || [];
+        const displayPets = pets.slice(0, 12);
+
+        if (displayPets.length === 0) {
+          container.innerHTML = '<div class="ghost-empty">✨ 星星们正在赶来...</div>';
+          return;
+        }
+
+        // 位置记录（用于碰撞检测）
+        const placedPets = [];
+        const avatarRadius = 28; // 头像半径(px)，用于精确碰撞检测
+
+        // 容器尺寸（用于 px 到 % 的换算）
+        const containerWidth = container.offsetWidth || 900;
+        const containerHeight = container.offsetHeight || 160;
+        const pxToPercentX = 100 / containerWidth;
+        const pxToPercentY = 100 / containerHeight;
+
+        // 每只宠物显示 1-2 次，每次位置随机且不重叠
+        displayPets.forEach((pet, index) => {
+          const showCount = 1 + (index % 2); // 每只宠物显示 1-2 次
+
+          for (let show = 0; show < showCount; show++) {
+            const ghost = document.createElement('div');
+            ghost.className = 'ghost-pet';
+
+            // 碰撞检测：基于圆形边界（半径 + 间隙）
+            const minGap = 12; // 头像间最小间隙(px)
+            const minDistance = (avatarRadius * 2 + minGap) * pxToPercentX; // 最小距离百分比
+            let randomLeft, randomTop;
+            let placed = false;
+
+            for (let attempt = 0; attempt < 100; attempt++) {
+              randomLeft = 8 + Math.random() * 78;
+              randomTop = 8 + Math.random() * 74;
+
+              // 检查是否与已放置的头像重叠（圆形碰撞检测）
+              let overlaps = false;
+              for (const existing of placedPets) {
+                const dx = randomLeft - existing.left;
+                const dy = randomTop - existing.top;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < minDistance) {
+                  overlaps = true;
+                  break;
+                }
+              }
+
+              if (!overlaps) {
+                placedPets.push({ left: randomLeft, top: randomTop });
+                placed = true;
+                break;
+              }
+            }
+
+            // 如果 100 次都没找到合适位置，强制放置
+            if (!placed) {
+              randomLeft = 8 + Math.random() * 78;
+              randomTop = 8 + Math.random() * 74;
+              placedPets.push({ left: randomLeft, top: randomTop });
+            }
+
+            // 随机动画延迟和时长（更慢、更柔和）
+            const delay = (Math.random() * 8).toFixed(2);
+            const duration = (10 + Math.random() * 4).toFixed(2);
+
+            ghost.style.cssText = `
+              left: ${randomLeft}%;
+              top: ${randomTop}%;
+              background-image: url('${pet.photos && pet.photos[0] ? pet.photos[0] : ''}');
+              background-color: #e8d5c4;
+              animation-delay: -${delay}s;
+              animation-duration: ${duration}s;
+              --ghost-duration: ${duration}s;
+            `;
+
+            container.appendChild(ghost);
+
+            // 添加星星粒子（随机偏移）
+            if (show === 0) {
+              const sparkle = document.createElement('div');
+              sparkle.className = 'ghost-sparkle';
+              sparkle.style.cssText = `
+                left: ${randomLeft + Math.random() * 8}%;
+                top: ${randomTop - 10}%;
+                animation-delay: -${(parseFloat(delay) + 3).toFixed(2)}s;
+                animation-duration: ${(5 + Math.random() * 3).toFixed(2)}s;
+              `;
+              container.appendChild(sparkle);
+            }
+          }
+        });
+      } catch (error) {
+        console.error('加载宠物群像失败:', error);
+        container.innerHTML = '';
+      }
+    }
+
+    // ========== 智能推荐 ==========
+    async function loadRecommendedPets() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) return; // 未登录不显示推荐
+
+      const section = document.getElementById('recommendedSection');
+      const container = document.getElementById('recommendedPets');
+      const subtitle = document.getElementById('recommendedSubtitle');
+
+      try {
+        const result = await DataService.getRecommendedPets(6);
+
+        if (!result.pets || result.pets.length === 0) {
+          section.style.display = 'none';
+          return;
+        }
+
+        // 根据推荐依据设置副标题
+        const bases = [];
+        if (result.basedOn?.typePreferences?.length > 0) {
+          bases.push(`喜欢${result.basedOn.typePreferences[0]}`);
+        }
+        if (result.basedOn?.breedPreferences?.length > 0) {
+          bases.push(result.basedOn.breedPreferences[0]);
+        }
+        subtitle.textContent = bases.length > 0 ? `基于您的偏好: ${bases.join(', ')}` : '为您精选';
+
+        container.innerHTML = result.pets.map(pet => `
+          <div class="pet-card" onclick="location.href='pet-profile.html?id=${pet.id}'">
+            <div class="pet-card-image">
+              <img src="${pet.photos && pet.photos[0] ? pet.photos[0] : 'https://placehold.co/300x200/e8d5c4/8b7355?text=🐾'}"
+                   alt="${pet.name}" loading="lazy">
+            </div>
+            <div class="pet-card-content">
+              <h3 class="pet-name">${pet.name}</h3>
+              <p class="pet-breed">${pet.breed || pet.type}</p>
+              <div class="pet-stats">
+                <span>🌸 ${pet.flowers || 0}</span>
+                <span>🕯️ ${pet.candles || 0}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        section.style.display = 'block';
+      } catch (error) {
+        console.error('加载推荐失败:', error);
+        section.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

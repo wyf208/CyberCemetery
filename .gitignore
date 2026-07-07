@@ -1,0 +1,96 @@
+# ===== 依赖与环境 =====
+node_modules/
+*/node_modules/
+
+# 环境变量（包含敏感信息）
+.env
+.env.local
+.env.*.local
+
+# 保留示例配置
+!.env.example
+
+# ===== 运行时数据 =====
+# 用户上传文件目录 - 全部运行时生成
+public/uploads/**
+!public/uploads/.gitkeep
+!public/uploads/avatars/.gitkeep
+!public/uploads/pets/.gitkeep
+
+# MongoDB 数据导出（运行时生成，不进版本控制）
+server/mongo-export/
+
+# 日志文件
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# 临时文件
+tmp/
+temp/
+.cache/
+
+# ===== 操作系统垃圾 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# ===== IDE 与编辑器 =====
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== 构建产物 =====
+dist/
+build/
+out/
+
+# ===== 备份与历史文件 =====
+*.bak
+*.backup
+*.old
+*.orig
+*_bak.html
+*_bak.js
+*_bak.css
+*_backup.html
+*_old.html
+
+# ===== 调试与探查脚本（开发期临时文件） =====
+check_*.js
+fix_*.js
+find_*.js
+debug_*.js
+verify_*.js
+restore_*.js
+rebuild_*.js
+inject_*.js
+embed_*.js
+append_*.js
+read_*.js
+list_*.js
+trace_*.js
+scan_*.js
+inspect_*.js
+examine_*.js
+analyze_*.js
+probe_*.js
+explore_*.js
+add_btn.js
+add-*.js
+move-*.js
+update_btn*.js
+update_pro_btn*.js
+test_*.js
+test_*.ps1
+test_write.js
+fix.ps1
+fix_*.ps1

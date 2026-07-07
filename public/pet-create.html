@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创建宠物纪念 - 彼念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 时间线预览样式 */
+    .timeline-preview {
+      margin-top: var(--spacing-md);
+    }
+
+    .timeline-empty {
+      text-align: center;
+      padding: var(--spacing-xl);
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--color-border);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md);
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--color-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .timeline-item:hover {
+      background: var(--color-bg-warm);
+      transform: translateX(4px);
+    }
+
+    .timeline-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-bg-card);
+      border: 2px solid var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .timeline-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .timeline-item-date {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      margin-bottom: 2px;
+    }
+
+    .timeline-item-title {
+      font-weight: 500;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-item-desc {
+      font-size: 0.85rem;
+      color: var(--color-text-light);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .timeline-count {
+      text-align: center;
+      padding: var(--spacing-sm);
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+      background: var(--color-bg-warm);
+      border-radius: var(--radius-md);
+      margin-top: var(--spacing-md);
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" class="active">创建纪念</a></li>
+        <li id="userNavItem"><a href="login.html">登录</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+    <div class="section-container">
+      <div class="page-header">
+        <h1>为 Ta 创建纪念</h1>
+        <p>记录下那些美好的回忆，让爱永远留存</p>
+      </div>
+
+      <form class="pet-form" id="petForm">
+        <!-- 照片上传 -->
+        <div class="form-section">
+          <h3>📸 上传照片</h3>
+          <div class="photo-upload-area" id="photoUploadArea">
+            <div class="upload-placeholder">
+              <span class="upload-icon">📷</span>
+              <p>点击或拖拽上传照片</p>
+              <span class="upload-hint">支持 JPG、PNG 格式，可上传多张照片</span>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" multiple hidden>
+          </div>
+          <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+        </div>
+
+        <!-- 视频上传 -->
+        <div class="form-section">
+          <h3>🎬 上传视频</h3>
+          <div class="video-upload-area" id="videoUploadArea">
+            <div class="upload-placeholder">
+              <span class="upload-icon">🎥</span>
+              <p>点击或拖拽上传视频</p>
+              <span class="upload-hint">支持 MP4、WebM 格式，记录珍贵动态瞬间</span>
+            </div>
+            <input type="file" id="videoInput" accept="video/*" hidden>
+          </div>
+          <div class="video-preview" id="videoPreview"></div>
+        </div>
+
+        <!-- 基本信息 -->
+        <div class="form-section">
+          <h3>📝 基本信息</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="petName">宠物名字 *</label>
+              <input type="text" id="petName" name="name" required
+                     placeholder="您怎么称呼Ta？">
+            </div>
+            <div class="form-group">
+              <label for="petType">宠物类型 *</label>
+              <select id="petType" name="type" required>
+                <option value="">请选择</option>
+                <option value="狗狗">🐕 狗狗</option>
+                <option value="猫咪">🐈 猫咪</option>
+                <option value="兔子">🐰 兔子</option>
+                <option value="仓鼠">🐹 仓鼠</option>
+                <option value="鸟类">🦜 鸟类</option>
+                <option value="鱼类">🐟 鱼类</option>
+                <option value="爬行类">🦎 爬行类</option>
+                <option value="禽类">🐔 禽类</option>
+                <option value="猪类">🐷 猪类</option>
+                <option value="貂类">🦡 貂类</option>
+                <option value="其他">🐾 其他</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="petBreed">品种</label>
+              <input type="text" id="petBreed" name="breed"
+                     placeholder="例如：金毛、布偶猫...">
+            </div>
+            <div class="form-group">
+              <label for="birthday">生日</label>
+              <input type="date" id="birthday" name="birthday">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="passedDate">离去日期</label>
+            <input type="date" id="passedDate" name="passedDate">
+          </div>
+        </div>
+
+        <!-- 故事与性格 -->
+        <div class="form-section">
+          <h3>💝 Ta 的故事</h3>
+          <div class="form-group">
+            <label for="personality">性格特点</label>
+            <input type="text" id="personality" name="personality"
+                   placeholder="例如：活泼好动、温顺粘人、贪吃鬼...">
+          </div>
+
+          <div class="form-group">
+            <label for="story">我们的故事</label>
+            <textarea id="story" name="story" rows="6"
+                      placeholder="写下您和Ta的故事，那些难忘的瞬间..."> </textarea>
+          </div>
+        </div>
+
+        <!-- 时间线展示（仅在编辑模式显示） -->
+        <div class="form-section" id="timelineSection" style="display: none;">
+          <h3>📅 生命时间线</h3>
+          <div class="timeline-preview" id="timelinePreview">
+            <p class="timeline-empty">暂无时间线事件</p>
+          </div>
+          <a href="javascript:void(0);" id="manageTimelineLink" class="btn btn-outline btn-full" style="margin-top: var(--spacing-md);" onclick="goToPetProfile()">
+            管理时间线事件
+          </a>
+        </div>
+
+        <!-- 隐私设置 -->
+        <div class="form-section">
+          <h3>🔒 隐私设置</h3>
+          <div class="privacy-options">
+            <label class="radio-card">
+              <input type="radio" name="isPublic" value="true" checked>
+              <div class="radio-content">
+                <span class="radio-icon">🌸</span>
+                <span class="radio-title">公开纪念</span>
+                <span class="radio-desc">其他用户可以在墓园看到并献花留言</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="isPublic" value="false">
+              <div class="radio-content">
+                <span class="radio-icon">🔒</span>
+                <span class="radio-title">私密纪念</span>
+                <span class="radio-desc">仅您自己可以查看和编辑</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-large" id="submitBtn">
+            <span>🕯️ 创建纪念</span>
+          </button>
+          <a href="index.html" class="btn btn-secondary">取消</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <p>&copy; 2024 彼念宠物纪念平台</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script>
+    // 检查登录状态
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user) {
+      showToast('请先登录', 'error');
+      setTimeout(() => location.href = 'login.html', 1500);
+    }
+
+    // 检查是否为编辑模式
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+    let editingPet = null;
+    let uploadedPhotos = [];
+    let uploadedVideo = null;
+
+    // 如果是编辑模式，加载现有数据
+    if (editId) {
+      editingPet = JSON.parse(sessionStorage.getItem('editingPet'));
+      // 验证 sessionStorage 中的宠物数据是否匹配 URL 中的 editId
+      if (editingPet && editingPet.id === editId) {
+        // 填充表单
+        document.getElementById('petName').value = editingPet.name;
+        document.getElementById('petType').value = editingPet.type;
+        document.getElementById('petBreed').value = editingPet.breed || '';
+        // 修复日期格式：将 ISO 格式转换为 yyyy-MM-dd
+        const formatDateForInput = (dateStr) => {
+          if (!dateStr) return '';
+          const date = new Date(dateStr);
+          if (isNaN(date.getTime())) return '';
+          return date.toISOString().split('T')[0];
+        };
+        document.getElementById('birthday').value = formatDateForInput(editingPet.birthday);
+        document.getElementById('passedDate').value = formatDateForInput(editingPet.passedDate);
+        document.getElementById('personality').value = editingPet.personality || '';
+        document.getElementById('story').value = editingPet.story || '';
+        document.querySelector(`input[name="isPublic"][value="${editingPet.isPublic}"]`).checked = true;
+
+        // 加载现有照片
+        if (editingPet.photos && editingPet.photos.length > 0) {
+          uploadedPhotos = [...editingPet.photos];
+          updatePhotoPreview();
+        }
+
+        // 加载现有视频
+        if (editingPet.video) {
+          uploadedVideo = editingPet.video;
+          updateVideoPreview();
+        }
+
+        // 更新页面标题和按钮文字
+        document.querySelector('.page-header h1').textContent = '编辑宠物纪念';
+        document.querySelector('.page-header p').textContent = '修改 Ta 的信息，让纪念更加完整';
+        document.querySelector('#submitBtn span').textContent = '💾 保存变更';
+
+        // 加载时间线数据
+        loadTimelineForEdit(editId);
+      } else {
+        // sessionStorage 中没有匹配的宠物数据，可能是直接访问了编辑链接或数据已过期
+        // 尝试从服务器加载宠物数据
+        console.log('[PetCreate] sessionStorage 中没有匹配的宠物数据，尝试从服务器加载...');
+        loadPetForEditing(editId);
+      }
+    }
+
+    // 从服务器加载宠物数据进行编辑
+    async function loadPetForEditing(petId) {
+      try {
+        console.log('[PetCreate] 开始从服务器加载宠物数据:', petId);
+        const pet = await DataService.getPet(petId);
+        console.log('[PetCreate] 获取到宠物数据:', pet);
+        
+        // 修复：ownerId可能是对象（populate后）或字符串
+        const ownerId = pet?.ownerId?._id || pet?.ownerId;
+        console.log('[PetCreate] ownerId:', ownerId, 'user.id:', user.id);
+        
+        if (pet && ownerId === user.id) {
+          editingPet = pet;
+          
+          // 填充表单
+          document.getElementById('petName').value = pet.name;
+          document.getElementById('petType').value = pet.type;
+          document.getElementById('petBreed').value = pet.breed || '';
+          // 修复日期格式：将 ISO 格式转换为 yyyy-MM-dd
+          const formatDateForInput = (dateStr) => {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return '';
+            return date.toISOString().split('T')[0];
+          };
+          document.getElementById('birthday').value = formatDateForInput(pet.birthday);
+          document.getElementById('passedDate').value = formatDateForInput(pet.passedDate);
+          document.getElementById('personality').value = pet.personality || '';
+          document.getElementById('story').value = pet.story || '';
+          document.querySelector(`input[name="isPublic"][value="${pet.isPublic}"]`).checked = true;
+
+          // 加载现有照片
+          if (pet.photos && pet.photos.length > 0) {
+            console.log('[PetCreate] 加载照片:', pet.photos.length, '张');
+            uploadedPhotos = [...pet.photos];
+            updatePhotoPreview();
+          } else {
+            console.log('[PetCreate] 没有照片');
+          }
+
+          // 加载现有视频
+          if (pet.video) {
+            console.log('[PetCreate] 加载视频');
+            uploadedVideo = pet.video;
+            updateVideoPreview();
+          }
+
+          // 更新页面标题和按钮文字
+          document.querySelector('.page-header h1').textContent = '编辑宠物纪念';
+          document.querySelector('.page-header p').textContent = '修改 Ta 的信息，让纪念更加完整';
+          document.querySelector('#submitBtn span').textContent = '💾 保存变更';
+
+          // 加载时间线数据 - 关键！确保调用
+          console.log('[PetCreate] 开始加载时间线数据');
+          await loadTimelineForEdit(petId);
+          console.log('[PetCreate] 时间线数据加载完成');
+
+          // 更新 sessionStorage
+          sessionStorage.setItem('editingPet', JSON.stringify(pet));
+          console.log('[PetCreate] 已从服务器加载宠物数据:', pet.id);
+        } else if (pet) {
+          // 宠物存在但不属于当前用户
+          showToast('您没有权限编辑此宠物', 'error');
+          setTimeout(() => location.href = 'index.html', 1500);
+        } else {
+          // 宠物不存在
+          showToast('宠物不存在', 'error');
+          setTimeout(() => location.href = 'index.html', 1500);
+        }
+      } catch (error) {
+        console.error('[PetCreate] 加载宠物数据失败:', error);
+        showToast('加载宠物数据失败', 'error');
+        setTimeout(() => location.href = 'index.html', 1500);
+      }
+    }
+
+    // 跳转到宠物详情页（管理时间线）
+    function goToPetProfile() {
+      const petId = editingPet?.id || editId;
+      if (petId) {
+        console.log('[PetCreate] 跳转到宠物详情页:', petId);
+        location.href = `pet-profile.html?id=${petId}`;
+      } else {
+        console.error('[PetCreate] 无法跳转，petId为空');
+        showToast('页面数据不完整，请刷新重试', 'error');
+      }
+    }
+
+    // 加载时间线数据（编辑模式）
+    async function loadTimelineForEdit(petId) {
+      try {
+        console.log('[PetCreate] loadTimelineForEdit 开始:', petId);
+        
+        // 显示时间线区域
+        const timelineSection = document.getElementById('timelineSection');
+        const manageLink = document.getElementById('manageTimelineLink');
+
+        if (timelineSection) {
+          timelineSection.style.display = 'block';
+          console.log('[PetCreate] 时间线区域已显示');
+        } else {
+          console.error('[PetCreate] 找不到 timelineSection 元素');
+        }
+
+        // 设置管理链接
+        if (manageLink) {
+          const linkUrl = `pet-profile.html?id=${petId}`;
+          manageLink.href = linkUrl;
+          console.log('[PetCreate] 管理链接已设置:', linkUrl);
+        } else {
+          console.error('[PetCreate] 找不到 manageTimelineLink 元素');
+        }
+
+        // 从服务器获取时间线数据
+        console.log('[PetCreate] 请求时间线数据...');
+        const events = await DataService.getTimelineEvents(petId);
+        console.log('[PetCreate] 获取到时间线数据:', events);
+        
+        const previewContainer = document.getElementById('timelinePreview');
+        if (!previewContainer) {
+          console.error('[PetCreate] 找不到 timelinePreview 元素');
+          return;
+        }
+
+        if (!events || events.length === 0) {
+          console.log('[PetCreate] 没有时间线事件');
+          previewContainer.innerHTML = '<p class="timeline-empty">暂无时间线事件，可在宠物详情页添加</p>';
+          return;
+        }
+
+        // 事件类型配置
+        const eventTypeConfig = {
+          birth: { icon: '🐣', label: '出生' },
+          adopt: { icon: '🏠', label: '领养' },
+          first: { icon: '⭐', label: '第一次' },
+          daily: { icon: '📸', label: '日常' },
+          birthday: { icon: '🎂', label: '生日' },
+          travel: { icon: '🚗', label: '旅行' },
+          sick: { icon: '💊', label: '生病' },
+          recovery: { icon: '💪', label: '康复' },
+          holiday: { icon: '🎄', label: '节日' },
+          passing: { icon: '🌈', label: '离世' }
+        };
+
+        // 按日期排序（最新的在前）
+        const sortedEvents = events.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        // 显示最多3条预览
+        const displayEvents = sortedEvents.slice(0, 3);
+
+        previewContainer.innerHTML = `
+          <div class="timeline-list">
+            ${displayEvents.map(event => {
+              const config = eventTypeConfig[event.eventType] || eventTypeConfig.daily;
+              return `
+                <div class="timeline-item">
+                  <div class="timeline-item-icon">${config.icon}</div>
+                  <div class="timeline-item-content">
+                    <div class="timeline-item-date">${formatDate(event.date)}</div>
+                    <div class="timeline-item-title">${event.title}</div>
+                    ${event.description ? `<div class="timeline-item-desc">${event.description}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${sortedEvents.length > 3 ? `<div class="timeline-count">还有 ${sortedEvents.length - 3} 个事件...</div>` : ''}
+        `;
+      } catch (error) {
+        console.error('[PetCreate] 加载时间线数据失败:', error);
+        const previewContainer = document.getElementById('timelinePreview');
+        if (previewContainer) {
+          previewContainer.innerHTML = '<p class="timeline-empty">加载时间线失败</p>';
+        }
+      }
+    }
+
+    // 格式化日期
+    function formatDate(dateStr) {
+      if (!dateStr) return '未知';
+      const date = new Date(dateStr);
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    }
+
+    // 照片上传预览
+    const photoInput = document.getElementById('photoInput');
+    const photoUploadArea = document.getElementById('photoUploadArea');
+    const photoPreviewGrid = document.getElementById('photoPreviewGrid');
+
+    photoUploadArea.addEventListener('click', () => photoInput.click());
+
+    photoUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      photoUploadArea.classList.add('dragover');
+    });
+
+    photoUploadArea.addEventListener('dragleave', () => {
+      photoUploadArea.classList.remove('dragover');
+    });
+
+    photoUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoUploadArea.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    photoInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+      console.log('处理文件:', files.length, '个文件');
+      Array.from(files).forEach(file => {
+        console.log('文件类型:', file.type, '文件大小:', file.size);
+        if (!file.type.startsWith('image/')) {
+          showToast('请选择图片文件 (JPG/PNG)', 'error');
+          return;
+        }
+
+        // 检查文件大小 (10MB限制)
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('单张图片不能超过10MB', 'error');
+          return;
+        }
+
+        // 上传到服务器
+        const formData = new FormData();
+        formData.append('photo', file);
+
+        fetch('/api/upload/pet-photo', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${DataService.getToken()}` },
+          body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            uploadedPhotos.push(data.url);
+            updatePhotoPreview();
+            showToast('照片上传成功', 'success');
+          } else {
+            showToast(data.error || '上传失败', 'error');
+          }
+        })
+        .catch(err => {
+          console.error('上传失败:', err);
+          showToast('照片上传失败，请重试', 'error');
+        });
+      });
+    }
+
+    function updatePhotoPreview() {
+      // 修复：在函数内部获取元素，避免变量未定义问题
+      const previewGrid = document.getElementById('photoPreviewGrid');
+      if (!previewGrid) {
+        console.error('[PetCreate] 找不到 photoPreviewGrid 元素');
+        return;
+      }
+      previewGrid.innerHTML = uploadedPhotos.map((photo, index) => `
+        <div class="photo-preview-item">
+          <img src="${photo}" alt="预览">
+          <button type="button" class="remove-photo" onclick="removePhoto(${index})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(index) {
+      uploadedPhotos.splice(index, 1);
+      updatePhotoPreview();
+    }
+
+    // 视频上传处理
+    const videoInput = document.getElementById('videoInput');
+    const videoUploadArea = document.getElementById('videoUploadArea');
+    const videoPreview = document.getElementById('videoPreview');
+    // 注意：uploadedVideo已在第179行定义，不要重复定义
+
+    videoUploadArea.addEventListener('click', () => videoInput.click());
+
+    videoUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      videoUploadArea.classList.add('dragover');
+    });
+
+    videoUploadArea.addEventListener('dragleave', () => {
+      videoUploadArea.classList.remove('dragover');
+    });
+
+    videoUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      videoUploadArea.classList.remove('dragover');
+      handleVideo(e.dataTransfer.files[0]);
+    });
+
+    videoInput.addEventListener('change', (e) => {
+      handleVideo(e.target.files[0]);
+    });
+
+    function handleVideo(file) {
+      console.log('处理视频文件:', file?.name, '类型:', file?.type, '大小:', file?.size);
+      if (!file || !file.type.startsWith('video/')) {
+        if (file) showToast('请选择视频文件 (MP4/WebM)', 'error');
+        return;
+      }
+
+      // 检查文件大小 (50MB)
+      if (file.size > 50 * 1024 * 1024) {
+        showToast('视频文件不能超过50MB', 'error');
+        return;
+      }
+
+      showToast('正在读取视频，请稍候...', 'info');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedVideo = e.target.result;
+        updateVideoPreview();
+        showToast('视频上传成功', 'success');
+      };
+      reader.onerror = (e) => {
+        console.error('读取视频失败:', e);
+        showToast('视频读取失败，请重试', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateVideoPreview() {
+      // 修复：在函数内部获取元素，避免变量未定义问题
+      const videoPreviewEl = document.getElementById('videoPreview');
+      if (!videoPreviewEl) {
+        console.error('[PetCreate] 找不到 videoPreview 元素');
+        return;
+      }
+      if (uploadedVideo) {
+        videoPreviewEl.innerHTML = `
+          <video src="${uploadedVideo}" controls></video>
+          <button type="button" class="remove-video" onclick="removeVideo()">删除视频</button>
+        `;
+      } else {
+        videoPreviewEl.innerHTML = '';
+      }
+    }
+
+    function removeVideo() {
+      uploadedVideo = null;
+      videoInput.value = '';
+      updateVideoPreview();
+    }
+
+    // 表单提交
+    document.getElementById('petForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const petData = {
+        ownerId: user.id,
+        name: formData.get('name'),
+        type: formData.get('type'),
+        breed: formData.get('breed'),
+        birthday: formData.get('birthday'),
+        passedDate: formData.get('passedDate'),
+        personality: formData.get('personality'),
+        story: formData.get('story'),
+        isPublic: formData.get('isPublic') === 'true',
+        photos: uploadedPhotos,
+        video: uploadedVideo
+      };
+
+      try {
+        let pet;
+        if (editingPet) {
+          // 编辑模式
+          pet = await DataService.updatePet(editId, petData);
+          showToast('纪念更新成功！', 'success');
+        } else {
+          // 创建模式
+          pet = await DataService.createPet(petData);
+          showToast('纪念创建成功！', 'success');
+        }
+        if (pet && pet.id) {
+          setTimeout(() => location.href = `pet-profile.html?id=${pet.id}`, 1500);
+        } else {
+          showToast('创建成功但无法获取ID，请手动刷新页面', 'warning');
+        }
+      } catch (err) {
+        showToast(err.message || '操作失败', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

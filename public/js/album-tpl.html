@@ -1,0 +1,28 @@
+<!-- album-tpl.html — 8页幻灯片模板（Mustache风格占位符） -->
+<script type="text/html" id="tpl-cover">
+<div class="slide-cover"><div class="slide-cover-inner">{{bg}}<div class="slide-cover-gradient"></div><div class="slide-cover-content"><div class="slide-cover-name">{{name}}</div><div class="slide-cover-divider"></div><div class="slide-cover-tagline">在彩虹桥，永远爱你</div></div>{{years}}</div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-intro">
+<div class="slide-intro"><div class="slide-sec-label">🌸 宝贝档案</div><div class="slide-intro-grid"><div>{{avatar}}<div class="slide-pet-name">{{name}}</div><div class="slide-type-badge">{{typeIcon}} {{type}}{{#if breed}} · {{breed}}{{/if}}</div></div><div class="slide-info-list">{{lifespan}}{{personality}}<div class="slide-info-item"><div class="slide-info-icon">🌈</div><div class="slide-info-val">已去彩虹桥 💐</div></div></div></div></div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-story">
+<div class="slide-story"><div class="slide-sec-label">📖 我们的故事</div><div class="slide-story-body"><div class="slide-quote">"</div><div class="slide-story-text">{{story}}</div></div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-timeline">
+<div class="slide-timeline"><div class="slide-sec-label">⏳ 时光轴{{half}}</div><div class="slide-ev-list">{{events}}</div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-photos">
+<div class="slide-photos"><div class="slide-sec-label">📷 照片墙{{count}}</div><div class="slide-photo-grid">{{photos}}</div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-epilogue">
+<div class="slide-epilogue"><div class="slide-petals">{{petals}}</div><div class="slide-epilogue-icon">🌈</div><div class="slide-epilogue-lines"><div class="slide-epilogue-line">谢谢你曾来过我的生命</div><div class="slide-epilogue-line">无论多久，你永远是我心中的宝贝</div><div class="slide-epilogue-line" style="color:#b8956a">在彩虹桥，要快乐奔跑呀</div></div><div class="slide-epilogue-sign">—— {{name}}</div><div class="slide-watermark">🐾 彼念</div></div>
+</script>
+
+<script type="text/html" id="tpl-backcover">
+<div class="slide-backcover"><div class="slide-back-logo">🐾</div><div class="slide-back-brand">彼念</div><div class="slide-back-divider"></div><div class="slide-back-slogan">让爱永恒，让思念有处安放</div><div class="slide-back-url">www.binian.com</div><div class="slide-watermark" style="color:rgba(255,255,255,0.3)">🐾 彼念</div></div>
+</script>

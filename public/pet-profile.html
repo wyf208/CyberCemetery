@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>宠物纪念 - 彼念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/share-card.css">
+  <style>
+    /* ========== 模态框样式修复 ========== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal-overlay .modal {
+      background: white;
+      border-radius: var(--radius-lg);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* ========== 时间线组件样式 ========== */
+    .timeline-section {
+      margin: var(--spacing-2xl) 0;
+      padding: var(--spacing-xl);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .timeline-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #d4b896, #e5ddd0);
+    }
+
+    .timeline-event {
+      position: relative;
+      margin-bottom: var(--spacing-xl);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .timeline-event::before {
+      content: attr(data-icon);
+      position: absolute;
+      left: -40px;
+      top: 0;
+      width: 32px;
+      height: 32px;
+      background: var(--color-bg-card);
+      border: 2px solid var(--color-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .timeline-event:hover::before {
+      transform: scale(1.1);
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+    }
+
+    .timeline-event-content {
+      background: #faf8f5;
+      border: 1px solid #e5ddd0;
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg);
+      transition: all 0.3s ease;
+    }
+
+    .timeline-event:hover .timeline-event-content {
+      box-shadow: 0 4px 20px rgba(74, 64, 53, 0.08);
+      border-color: #d4b896;
+    }
+
+    .timeline-event-date {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.9rem;
+      color: #8b7355;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .timeline-event-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #4a4035;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .timeline-event-description {
+      font-size: 0.95rem;
+      color: #7a6b5a;
+      line-height: 1.6;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .timeline-event-photos {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+    }
+
+    .timeline-event-photo {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .timeline-event-photo:hover {
+      transform: scale(1.05);
+    }
+
+    .timeline-event-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1px dashed #e5ddd0;
+    }
+
+    .timeline-event-actions button {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border: none;
+      background: transparent;
+      color: var(--color-text-light);
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+    }
+
+    .timeline-event-actions button:hover {
+      background: var(--color-bg-warm);
+      color: var(--color-primary);
+    }
+
+    /* 时间线空状态 */
+    .timeline-empty {
+      text-align: center;
+      padding: var(--spacing-3xl);
+      color: var(--color-text-muted);
+    }
+
+    .timeline-empty-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .timeline-empty p {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    /* 事件类型选择器 */
+    .event-type-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-sm);
+    }
+
+    .event-type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--spacing-md);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .event-type-option:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-warm);
+    }
+
+    /* 互动功能样式 */
+    .tribute-btn.prayer {
+      background: linear-gradient(135deg, #f8f4ff 0%, #f0e6ff 100%);
+      border-color: #d4b8ff;
+      color: #7c5cc7;
+    }
+    .tribute-btn.prayer:hover {
+      background: linear-gradient(135deg, #f0e6ff 0%, #e6d5ff 100%);
+    }
+    .tribute-btn.eulogy {
+      background: linear-gradient(135deg, #fff8f0 0%, #ffe8d6 100%);
+      border-color: #ffc999;
+      color: #c9783c;
+    }
+    .tribute-btn.eulogy:hover {
+      background: linear-gradient(135deg, #ffe8d6 0%, #ffd4b3 100%);
+    }
+    .tribute-btn.song {
+      background: linear-gradient(135deg, #f0f8ff 0%, #e0f0ff 100%);
+      border-color: #a8d4ff;
+      color: #3c7cc9;
+    }
+    .tribute-btn.song:hover {
+      background: linear-gradient(135deg, #e0f0ff 0%, #c8e4ff 100%);
+    }
+
+    /* 近期互动用户 */
+    .recent-interactions-section {
+      margin: var(--spacing-2xl) 0;
+      padding: var(--spacing-xl);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .recent-users-avatars {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+      margin: var(--spacing-md) 0;
+    }
+    .recent-user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--color-bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .recent-user-avatar.default {
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* 情感标签 */
+    .emotion-tags {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+      margin-top: var(--spacing-md);
+    }
+    .emotion-tag {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      background: var(--color-bg-warm);
+      color: var(--color-text-secondary);
+    }
+    .emotion-tag.miss { background: #f0f0f5; color: #6b6b8a; }
+    .emotion-tag.bless { background: #f0f8f0; color: #4a7c4a; }
+    .emotion-tag.gratitude { background: #fff5f0; color: #8a6b5a; }
+    .emotion-tag.love { background: #fff0f5; color: #8a5a6b; }
+    .emotion-tag.peace { background: #f0f8ff; color: #5a6b8a; }
+
+    /* 情感标签选择器 */
+    .emotion-tag-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-sm);
+    }
+    .emotion-tag-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--spacing-md);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .emotion-tag-option:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-warm);
+    }
+    .emotion-tag-option.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: white;
+    }
+    .emotion-tag-option .emotion-icon {
+      font-size: 1.5rem;
+      margin-bottom: var(--spacing-xs);
+    }
+    .emotion-tag-option .emotion-label {
+      font-size: 0.8rem;
+    }
+
+    /* 互动时间线 */
+    .interaction-timeline-section {
+      margin: var(--spacing-2xl) 0;
+      padding: var(--spacing-xl);
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .interaction-timeline {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .interaction-date-group {
+      margin-bottom: var(--spacing-lg);
+    }
+    .interaction-date-header {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin-bottom: var(--spacing-sm);
+      padding-left: var(--spacing-md);
+      border-left: 3px solid var(--color-primary);
+    }
+    .interaction-item {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+      background: var(--color-bg-warm);
+      border-radius: var(--radius-md);
+      transition: all 0.2s ease;
+    }
+    .interaction-item:hover {
+      background: #f5f0e8;
+    }
+    .interaction-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .interaction-avatar.default {
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .interaction-content {
+      flex: 1;
+    }
+    .interaction-header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-xs);
+    }
+    .interaction-username {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .interaction-type-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+    .interaction-text {
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: var(--spacing-xs);
+    }
+    .interaction-footer {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+    .interaction-emotion-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* 互动统计 */
+    .interaction-stats {
+      display: flex;
+      gap: var(--spacing-lg);
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+    }
+    .interaction-stat-item {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+
+    .event-type-option.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+    }
+
+    .event-type-option .emoji {
+      font-size: 1.5rem;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .event-type-option .label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ========== 时间线模态框样式优化 ========== */
+    .timeline-modal {
+      max-width: 560px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .timeline-modal .modal-header {
+      padding: var(--spacing-xl) var(--spacing-2xl);
+      background: linear-gradient(135deg, var(--color-bg-warm) 0%, var(--color-bg-card) 100%);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .timeline-modal .modal-header h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.3rem;
+      color: var(--color-primary-dark);
+      margin: 0;
+    }
+
+    .timeline-modal .modal-body {
+      padding: var(--spacing-xl) var(--spacing-2xl);
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .timeline-form-group {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .timeline-form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .timeline-label .required {
+      color: var(--color-accent);
+    }
+
+    .timeline-input,
+    .timeline-textarea {
+      width: 100%;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      background: var(--color-bg);
+      transition: all var(--transition-fast);
+    }
+
+    .timeline-input:focus,
+    .timeline-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      background: var(--color-bg-card);
+      box-shadow: 0 0 0 3px rgba(184, 149, 106, 0.1);
+    }
+
+    .timeline-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .timeline-footer {
+      padding: var(--spacing-lg) var(--spacing-2xl);
+      background: var(--color-bg-warm);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--spacing-md);
+    }
+
+    /* 事件类型网格优化 */
+    .event-type-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-sm);
+    }
+
+    .event-type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--spacing-md) var(--spacing-sm);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--color-bg-card);
+    }
+
+    .event-type-option:hover {
+      border-color: var(--color-primary-light);
+      background: var(--color-bg-warm);
+      transform: translateY(-2px);
+    }
+
+    .event-type-option.selected {
+      border-color: var(--color-primary);
+      background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%);
+      color: white;
+    }
+
+    .event-type-option.selected .label {
+      color: white;
+    }
+
+    /* 照片选择器优化 */
+    .photo-selector {
+      margin-top: var(--spacing-md);
+      padding: var(--spacing-md);
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--color-border);
+    }
+
+    .photo-select-item {
+      transition: all 0.2s ease;
+    }
+
+    .photo-select-item:hover {
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 768px) {
+      .timeline {
+        padding-left: 30px;
+      }
+
+      .timeline::before {
+        left: 10px;
+      }
+
+      .timeline-event::before {
+        left: -30px;
+        width: 24px;
+        height: 24px;
+        font-size: 0.8rem;
+      }
+
+      .event-type-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .timeline-modal {
+        max-width: 100%;
+        margin: var(--spacing-md);
+      }
+
+      .timeline-modal .modal-body {
+        padding: var(--spacing-lg);
+        max-height: 60vh;
+      }
+
+      .timeline-modal .modal-header,
+      .timeline-footer {
+        padding: var(--spacing-lg);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== 彩虹桥信件样式 - 信笺风格 ========== */
+    .rainbow-bridge-section {
+      margin: var(--spacing-2xl) 0;
+      padding: var(--spacing-xl);
+      background: linear-gradient(180deg, #fdfaf6 0%, #f5efe8 100%);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 装饰性顶部边框 */
+    .rainbow-bridge-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #e8d5c4, #c9a87c, #8b7355, #c9a87c, #e8d5c4);
+    }
+
+    /* 装饰性底部 */
+    .rainbow-bridge-section::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(180deg, transparent, rgba(139, 115, 85, 0.03));
+      pointer-events: none;
+    }
+
+    .rainbow-bridge-header {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+      position: relative;
+    }
+
+    .rainbow-bridge-header .section-title {
+      font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+      font-size: 1.6rem;
+      color: var(--color-primary-dark);
+      letter-spacing: 0.1em;
+    }
+
+    .rainbow-bridge-subtitle {
+      color: var(--color-text-light);
+      font-size: 0.9rem;
+      margin-top: var(--spacing-xs);
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    /* ========== 写信表单 ========== */
+    .letter-form-container {
+      margin-bottom: var(--spacing-2xl);
+    }
+
+    .letter-form {
+      background: linear-gradient(145deg, #fffdf8 0%, #f8f3ec 100%);
+      border: 1px solid rgba(139, 115, 85, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      position: relative;
+      box-shadow: 
+        0 2px 8px rgba(139, 115, 85, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* 信纸装饰线 */
+    .letter-form::before {
+      content: '';
+      position: absolute;
+      top: 60px;
+      left: 30px;
+      bottom: 30px;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(139, 115, 85, 0.15) 10%, rgba(139, 115, 85, 0.15) 90%, transparent);
+      pointer-events: none;
+    }
+
+    .letter-form-header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-md);
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+      font-size: 1.2rem;
+      color: var(--color-primary-dark);
+    }
+
+    .letter-icon {
+      font-size: 1.4rem;
+    }
+
+    .letter-textarea {
+      width: 100%;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+      font-size: 1.05rem;
+      line-height: 2;
+      resize: vertical;
+      min-height: 140px;
+      background: transparent;
+      color: var(--color-text-primary);
+      margin-left: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .letter-textarea:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .letter-textarea::placeholder {
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+
+    .letter-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1px dashed rgba(139, 115, 85, 0.2);
+    }
+
+    .letter-char-count {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      font-family: monospace;
+    }
+
+    /* ========== 信件列表 - 信封卡片风格 ========== */
+    .letters-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    /* 信封卡片 - 密封状态 */
+    .letter-item {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .letter-item:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    /* 信封封面 */
+    .letter-envelope {
+      background: linear-gradient(145deg, #fff9f0 0%, #f5ebe0 100%);
+      border: 1px solid rgba(139, 115, 85, 0.25);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 3px 12px rgba(139, 115, 85, 0.1),
+        0 1px 2px rgba(139, 115, 85, 0.08);
+    }
+
+    /* 信封封口三角 */
+    .letter-envelope::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 80px solid transparent;
+      border-right: 80px solid transparent;
+      border-top: 50px solid rgba(139, 115, 85, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .letter-item:hover .letter-envelope::before {
+      border-top-color: rgba(139, 115, 85, 0.15);
+    }
+
+    /* 蜡印装饰 */
+    .letter-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70px;
+      height: 70px;
+      background: radial-gradient(circle at 30% 30%, #d4a574, #8b5a2b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 4px 12px rgba(139, 90, 43, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .letter-seal::before {
+      content: '💌';
+      font-size: 1.8rem;
+      filter: grayscale(0.3) brightness(1.1);
+    }
+
+    .letter-item:hover .letter-seal {
+      transform: translate(-50%, -50%) scale(1.1);
+      box-shadow: 
+        0 6px 20px rgba(139, 90, 43, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    }
+
+    /* 信封信息 */
+    .letter-envelope-info {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-author-preview {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .letter-date-preview {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      font-family: monospace;
+    }
+
+    .letter-action-hint {
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1px dashed rgba(139, 115, 85, 0.2);
+    }
+
+    .open-letter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      padding: var(--spacing-sm) var(--spacing-lg);
+      background: linear-gradient(145deg, var(--color-primary), var(--color-primary-dark));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(139, 115, 85, 0.3);
+    }
+
+    .open-letter-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 16px rgba(139, 115, 85, 0.4);
+    }
+
+    .open-letter-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    .letter-item:hover .open-letter-btn svg {
+      transform: translateX(3px);
+    }
+
+    /* 信件展开状态 */
+    .letter-item.open .letter-envelope {
+      display: none;
+    }
+
+    .letter-content {
+      display: none;
+      background: linear-gradient(145deg, #fffdf8 0%, #faf6f0 100%);
+      border: 1px solid rgba(139, 115, 85, 0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      position: relative;
+      box-shadow: 0 4px 16px rgba(139, 115, 85, 0.1);
+      animation: letterOpen 0.5s ease;
+    }
+
+    @keyframes letterOpen {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .letter-item.open .letter-content {
+      display: block;
+    }
+
+    /* 信纸装饰角 */
+    .letter-content::before,
+    .letter-content::after {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border: 2px solid rgba(139, 115, 85, 0.1);
+    }
+
+    .letter-content::before {
+      top: 10px;
+      left: 10px;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    .letter-content::after {
+      bottom: 10px;
+      right: 10px;
+      border-left: none;
+      border-top: none;
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid rgba(139, 115, 85, 0.15);
+    }
+
+    .letter-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(139, 115, 85, 0.2);
+      box-shadow: 0 2px 8px rgba(139, 115, 85, 0.1);
+    }
+
+    .letter-avatar.default {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .letter-meta {
+      flex: 1;
+    }
+
+    .letter-author {
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+      font-size: 1.05rem;
+    }
+
+    .letter-date {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    /* 关闭按钮 */
+    .close-letter-btn {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(139, 115, 85, 0.08);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      color: var(--color-text-muted);
+      font-size: 1.2rem;
+    }
+
+    .close-letter-btn:hover {
+      background: rgba(139, 115, 85, 0.15);
+      color: var(--color-primary-dark);
+    }
+
+    .letter-body {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+      font-size: 1.15rem;
+      line-height: 2.2;
+      color: var(--color-text-primary);
+      padding: var(--spacing-md) 0;
+      white-space: pre-wrap;
+    }
+
+    .letter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-lg);
+      padding-top: var(--spacing-md);
+      border-top: 1px dashed rgba(139, 115, 85, 0.15);
+    }
+
+    .letter-actions button {
+      padding: var(--spacing-xs) var(--spacing-md);
+      border: 1px solid rgba(139, 115, 85, 0.2);
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: all 0.2s ease;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    .letter-actions button:hover {
+      background: rgba(139, 115, 85, 0.08);
+      border-color: rgba(139, 115, 85, 0.3);
+      color: var(--color-primary-dark);
+    }
+
+    .letters-empty {
+      text-align: center;
+      padding: var(--spacing-2xl);
+      color: var(--color-text-muted);
+      background: rgba(139, 115, 85, 0.03);
+      border-radius: var(--radius-lg);
+      border: 1px dashed rgba(139, 115, 85, 0.15);
+    }
+
+    .letters-empty-icon {
+      font-size: 3.5rem;
+      margin-bottom: var(--spacing-md);
+      opacity: 0.5;
+    }
+
+    .letters-empty p {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    /* ========== 天堂收件箱模态框 ========== */
+    .heaven-inbox-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-md) var(--spacing-xl);
+      background: linear-gradient(145deg, #8b7355, #6b5344);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 4px 16px rgba(139, 115, 85, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      margin-top: var(--spacing-lg);
+    }
+
+    .heaven-inbox-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 
+        0 6px 24px rgba(139, 115, 85, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .heaven-inbox-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* 模态框背景 */
+    .heaven-inbox-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .heaven-inbox-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* 模态框内容 */
+    .heaven-inbox-modal {
+      position: relative;
+      width: 90%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow: hidden;
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .heaven-inbox-overlay.active .heaven-inbox-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    /* 信纸展开效果 */
+    .heaven-letter-paper {
+      background: linear-gradient(145deg, #fffdf8 0%, #faf6f0 100%);
+      border-radius: var(--radius-xl);
+      padding: var(--spacing-2xl);
+      position: relative;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(139, 115, 85, 0.1);
+      overflow-y: auto;
+      max-height: 75vh;
+    }
+
+    /* 信纸装饰 */
+    .heaven-letter-paper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #e8d5c4, #c9a87c, #8b7355, #c9a87c, #e8d5c4);
+    }
+
+    /* 信纸角标 */
+    .heaven-letter-paper::after {
+      content: '✉️';
+      position: absolute;
+      top: var(--spacing-lg);
+      right: var(--spacing-xl);
+      font-size: 1.5rem;
+      opacity: 0.2;
+    }
+
+    /* 关闭按钮 */
+    .heaven-inbox-close {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(139, 115, 85, 0.1);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      color: var(--color-text-muted);
+      font-size: 1.5rem;
+      z-index: 10;
+    }
+
+    .heaven-inbox-close:hover {
+      background: rgba(139, 115, 85, 0.2);
+      color: var(--color-primary-dark);
+      transform: rotate(90deg);
+    }
+
+    /* 信件头部 */
+    .heaven-letter-header {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-lg);
+      border-bottom: 1px solid rgba(139, 115, 85, 0.15);
+    }
+
+    .heaven-letter-title {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+      font-size: 1.8rem;
+      color: var(--color-primary-dark);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .heaven-letter-subtitle {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    /* 信件发送者信息 */
+    .heaven-letter-sender {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+      padding: var(--spacing-md);
+      background: rgba(139, 115, 85, 0.05);
+      border-radius: var(--radius-lg);
+    }
+
+    .heaven-letter-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(139, 115, 85, 0.2);
+      box-shadow: 0 2px 8px rgba(139, 115, 85, 0.1);
+    }
+
+    .heaven-letter-avatar.default {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .heaven-letter-sender-info {
+      flex: 1;
+    }
+
+    .heaven-letter-author {
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+      font-size: 1.1rem;
+    }
+
+    .heaven-letter-date {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    /* 信件正文 */
+    .heaven-letter-body {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+      font-size: 1.25rem;
+      line-height: 2.4;
+      color: var(--color-text-primary);
+      white-space: pre-wrap;
+      padding: var(--spacing-lg) 0;
+      min-height: 150px;
+    }
+
+    /* 信件装饰引言 */
+    .heaven-letter-quote {
+      position: relative;
+      padding: var(--spacing-lg);
+      margin: var(--spacing-lg) 0;
+      text-align: center;
+    }
+
+    .heaven-letter-quote::before {
+      content: '"';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 4rem;
+      color: rgba(139, 115, 85, 0.15);
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+
+    /* 底部装饰 */
+    .heaven-letter-footer {
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 1px dashed rgba(139, 115, 85, 0.2);
+      text-align: center;
+    }
+
+    .heaven-letter-footer p {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+
+    /* 再抽一封按钮 */
+    .heaven-inbox-another {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm) var(--spacing-lg);
+      background: transparent;
+      color: var(--color-primary);
+      border: 1px solid rgba(139, 115, 85, 0.3);
+      border-radius: 50px;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: var(--spacing-md);
+    }
+
+    .heaven-inbox-another:hover {
+      background: rgba(139, 115, 85, 0.08);
+      border-color: rgba(139, 115, 85, 0.5);
+      transform: scale(1.05);
+    }
+
+    .heaven-inbox-another svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    .heaven-inbox-another:hover svg {
+      transform: rotate(180deg);
+    }
+
+    /* 空状态 */
+    .heaven-inbox-empty {
+      text-align: center;
+      padding: var(--spacing-2xl);
+    }
+
+    .heaven-inbox-empty-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-lg);
+      opacity: 0.5;
+    }
+
+    .heaven-inbox-empty p {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    /* 动画 */
+    @keyframes letterFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .heaven-letter-animate {
+      animation: letterFloat 3s ease-in-out infinite;
+    }
+
+    @media (max-width: 768px) {
+      .heaven-inbox-modal {
+        width: 95%;
+        max-height: 90vh;
+      }
+
+      .heaven-letter-paper {
+        padding: var(--spacing-xl);
+      }
+
+      .heaven-letter-body {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .rainbow-bridge-section {
+        padding: var(--spacing-lg);
+        margin: var(--spacing-lg) 0;
+      }
+
+      .letter-seal {
+        width: 50px;
+        height: 50px;
+      }
+
+      .letter-seal::before {
+        font-size: 1.3rem;
+      }
+
+      .letter-content {
+        padding: var(--spacing-lg);
+      }
+
+      .letter-body {
+        font-size: 1.05rem;
+      }
+    }
+        padding: var(--spacing-lg);
+      }
+
+      .letter-form::before {
+        display: none;
+      }
+
+      .letter-body {
+        padding-left: 0;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">彼念</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="memorial.html">纪念墓园</a></li>
+        <li><a href="pet-create.html" onclick="return handleMyMemorial(event)">我的纪念</a></li>
+        <li id="userNavItem"><a href="login.html">登录</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+    <div class="profile-container">
+      <!-- 照片画廊区 -->
+      <section class="profile-gallery-section">
+        <div class="gallery-main" id="galleryMain">
+          <!-- 主图显示 -->
+        </div>
+        <div class="gallery-thumbs" id="galleryThumbs">
+          <!-- 缩略图列表 -->
+        </div>
+      </section>
+
+      <!-- 视频展示区 -->
+      <section class="profile-video-section" id="videoSection" style="display: none;">
+        <h3>🎬 珍贵影像</h3>
+        <div class="video-container">
+          <video id="petVideo" controls playsinline>
+            您的浏览器不支持视频播放
+          </video>
+        </div>
+      </section>
+
+      <!-- 宠物基本信息 -->
+      <section class="profile-header">
+        <h1 id="petName">加载中...</h1>
+        <p class="pet-meta" id="petMeta"></p>
+      </section>
+
+      <!-- 操作按钮区：关注创建者 + 收藏 + 分享 -->
+      <section class="action-buttons-row" id="actionBarSection" style="display: none;">
+        <!-- 主人信息 & 关注按钮 -->
+        <div class="action-button-item owner-info-item">
+          <img class="action-avatar" id="actionOwnerAvatar" src="https://placehold.co/44/e8d5c4/8b7355?text=加载中" alt="主人">
+          <span class="action-owner-name" id="actionOwnerName">加载中...</span>
+          <button class="share-page-btn action-btn" id="actionFollowBtn" onclick="toggleFollow()">
+            <span class="icon">＋</span>
+            <span>关注</span>
+          </button>
+        </div>
+
+        <!-- 收藏按钮 -->
+        <button class="share-page-btn action-btn" id="actionPetFollowBtn" onclick="togglePetFollow()">
+          <span class="icon">🤍</span>
+          <span>收藏</span>
+        </button>
+
+                <!-- 导出纪念册按钮 -->
+        <button class="share-page-btn action-btn" id="actionAlbumBtn" onclick="openAlbum()">
+          <span class="icon">📖</span>
+          <span>导出纪念册</span>
+        </button>
+
+<!-- 分享按钮 -->
+        <button class="share-page-btn action-btn" onclick="openShareModal()">
+          <span class="icon">📤</span>
+          <span>分享</span>
+        </button>
+      </section>
+
+      <style>
+        /* ========== 三个独立按钮并排 ========== */
+        .action-buttons-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--spacing-lg);
+          margin: var(--spacing-lg) 0;
+        }
+
+        .action-button-item {
+          display: flex;
+          align-items: center;
+          gap: var(--spacing-sm);
+          padding: 8px 16px 8px 8px;
+          background: linear-gradient(135deg, #faf8f5 0%, #f5f0e8 100%);
+          border: 2px solid #e8e0d5;
+          border-radius: 100px;
+          box-shadow: 0 2px 8px rgba(139, 115, 85, 0.06);
+        }
+
+        .action-avatar {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 2px solid #e8e0d5;
+        }
+
+        .action-owner-name {
+          font-size: 0.9rem;
+          font-weight: 500;
+          color: #4a4035;
+          max-width: 80px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .action-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 10px 18px;
+          border: none;
+          background: transparent;
+          color: #8b7355;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+          background: rgba(139, 115, 85, 0.08);
+          transform: translateY(-1px);
+        }
+
+        .action-btn .icon {
+          font-size: 16px;
+        }
+
+        /* 已关注状态 */
+        .action-btn.following-state {
+          background: linear-gradient(135deg, #b8956a 0%, #8b7355 100%);
+          color: white;
+        }
+
+        .action-btn.following-state:hover {
+          background: linear-gradient(135deg, #8b7355 0%, #6b5344 100%);
+        }
+
+        /* 导出纪念册按钮：默认隐藏，仅主人模式显示 */
+        #actionAlbumBtn {
+          display: none;
+        }
+        .owner-mode #actionAlbumBtn {
+          display: inline-flex;
+        }
+
+        /* 已收藏状态 */
+        .action-btn.collected-state {
+          background: linear-gradient(135deg, #b8956a 0%, #8b7355 100%);
+          color: white;
+        }
+
+        .action-btn.collected-state .icon {
+          animation: heartBeat 0.6s ease;
+        }
+
+        @keyframes heartBeat {
+          0% { transform: scale(1); }
+          25% { transform: scale(1.3); }
+          50% { transform: scale(1); }
+          75% { transform: scale(1.2); }
+          100% { transform: scale(1); }
+        }
+
+        /* 主人本人隐藏关注和收藏按钮 */
+        .owner-mode .owner-info-item {
+          flex: none;
+        }
+        .owner-mode .action-btn.follow-btn-hide {
+          display: none;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+          .action-buttons-row {
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+          }
+
+          .action-button-item {
+            padding: 6px 12px 6px 6px;
+          }
+
+          .action-btn {
+            padding: 8px 14px;
+            font-size: 13px;
+          }
+
+          .action-owner-name {
+            max-width: 60px;
+          }
+        }
+      </style>
+
+
+
+      <!-- 详细信息 -->
+      <section class="profile-details">
+        <div class="details-grid">
+          <div class="detail-card">
+            <h3>🎂 生日</h3>
+            <p id="birthday">-</p>
+          </div>
+          <div class="detail-card">
+            <h3>🌈 离去</h3>
+            <p id="passedDate">-</p>
+          </div>
+          <div class="detail-card">
+            <h3>🕐 年龄</h3>
+            <p id="petAge">-</p>
+          </div>
+          <div class="detail-card full-width">
+            <h3>💝 性格特点</h3>
+            <p id="personality">-</p>
+          </div>
+          <div class="detail-card full-width">
+            <h3>📖 我们的故事</h3>
+            <div class="story-content" id="story">
+              <!-- 动态加载 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 时间线区域 -->
+      <section class="timeline-section" id="timelineSection">
+        <div class="timeline-header">
+          <h2 class="timeline-title">📅 生命时间线</h2>
+          <button class="btn btn-primary" id="addEventBtn" onclick="openTimelineModal()">
+            + 添加事件
+          </button>
+        </div>
+        <div class="timeline" id="timeline">
+          <!-- 动态加载时间线 -->
+        </div>
+      </section>
+
+      <!-- 近期追思 -->
+      <section class="recent-interactions-section" id="recentInteractionsSection" style="display: none;">
+        <h3 class="section-title">近期追思</h3>
+        <div class="recent-users-avatars" id="recentUsersAvatars"></div>
+        <div class="emotion-tags" id="emotionTags"></div>
+      </section>
+
+      <!-- 献花点烛区 -->
+      <section class="tribute-section">
+        <div class="tribute-buttons">
+          <button class="tribute-btn flower ripple-container" id="flowerBtn" onclick="giveFlower()">
+            <span class="tribute-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2a3 3 0 0 0 0 6 3 3 0 0 0 0-6z"/>
+                <path d="M12 16a3 3 0 0 0 0 6 3 3 0 0 0 0-6z"/>
+                <path d="M2 12a3 3 0 0 0 6 0 3 3 0 0 0-6 0z"/>
+                <path d="M16 12a3 3 0 0 0 6 0 3 3 0 0 0-6 0z"/>
+                <path d="M4.93 4.93a3 3 0 0 0 4.24 4.24 3 3 0 0 0-4.24-4.24z"/>
+                <path d="M14.83 14.83a3 3 0 0 0 4.24 4.24 3 3 0 0 0-4.24-4.24z"/>
+                <path d="M14.83 4.93a3 3 0 0 0 4.24-4.24 3 3 0 0 0-4.24 4.24z"/>
+                <path d="M4.93 14.83a3 3 0 0 0 4.24-4.24 3 3 0 0 0-4.24 4.24z"/>
+              </svg>
+            </span>
+            <span class="tribute-label">献花</span>
+            <span class="tribute-count" id="flowerCount">0</span>
+          </button>
+          <button class="tribute-btn candle ripple-container" id="candleBtn" onclick="lightCandle()">
+            <span class="tribute-icon candle-lit-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <rect x="8" y="10" width="8" height="12" rx="1" fill="rgba(255,208,128,0.15)" stroke="currentColor"/>
+                <path d="M12 10V6"/>
+                <path d="M12 6c0-2 1.5-3 2-4" stroke-width="1.2"/>
+                <path d="M12 6c0-2-1.5-3-2-4" stroke-width="1.2"/>
+                <ellipse cx="12" cy="4" rx="1.5" ry="2" fill="#FFD080" stroke="none"/>
+                <path d="M10 22h4" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="tribute-label">点烛</span>
+            <span class="tribute-count" id="candleCount">0</span>
+          </button>
+          <button class="tribute-btn prayer ripple-container" id="prayerBtn" onclick="openInteractionModal('prayer')">
+            <span class="tribute-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <path d="M12 2v4"/>
+                <path d="M12 18v4"/>
+                <path d="M4.93 4.93l2.83 2.83"/>
+                <path d="M16.24 16.24l2.83 2.83"/>
+                <path d="M2 12h4"/>
+                <path d="M18 12h4"/>
+                <path d="M4.93 19.07l2.83-2.83"/>
+                <path d="M16.24 7.76l2.83-2.83"/>
+                <circle cx="12" cy="12" r="3" fill="rgba(255,245,224,0.3)"/>
+              </svg>
+            </span>
+            <span class="tribute-label">祈福</span>
+            <span class="tribute-count" id="prayerCount">0</span>
+          </button>
+          <button class="tribute-btn eulogy ripple-container" id="eulogyBtn" onclick="openInteractionModal('eulogy')">
+            <span class="tribute-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M2 6l10 7 10-7"/>
+              </svg>
+            </span>
+            <span class="tribute-label">悼词</span>
+            <span class="tribute-count" id="eulogyCount">0</span>
+          </button>
+          <button class="tribute-btn song ripple-container" id="songBtn" onclick="openInteractionModal('song')">
+            <span class="tribute-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3" fill="rgba(184,149,106,0.2)"/>
+                <circle cx="18" cy="16" r="3" fill="rgba(184,149,106,0.2)"/>
+              </svg>
+            </span>
+            <span class="tribute-label">献歌</span>
+            <span class="tribute-count" id="songCount">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 彩虹桥 - 写给TA的信 -->
+      <section class="rainbow-bridge-section" id="rainbowBridgeSection">
+        <div class="rainbow-bridge-header">
+          <h2 class="section-title">🌈 彩虹桥</h2>
+          <p class="rainbow-bridge-subtitle">写下你想对Ta说的话，跨越彩虹桥传递思念</p>
+        </div>
+
+        <!-- 写信表单 -->
+        <div class="letter-form-container" id="letterFormContainer">
+          <div class="letter-form">
+            <div class="letter-form-header">
+              <span class="letter-icon">💌</span>
+              <span class="letter-title" id="letterFormTitle">给ta的一封信</span>
+            </div>
+            <textarea id="letterContent" class="letter-textarea" rows="6" placeholder="亲爱的ta，今天我想对你说..." maxlength="1000"></textarea>
+            <div class="letter-form-footer">
+              <span class="letter-char-count"><span id="letterCharCount">0</span>/1000</span>
+              <button class="btn btn-primary" onclick="submitLetter()">
+                <span>💫</span> 寄出思念
+              </button>
+            </div>
+          </div>
+          <!-- 天堂收件箱按钮 -->
+          <div style="text-align: center; margin-top: var(--spacing-lg);">
+            <button class="heaven-inbox-btn" onclick="openHeavenInbox()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <span>天堂收件箱</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 互动记录时间线 -->
+      <section class="interaction-timeline-section" id="interactionTimelineSection">
+        <div class="timeline-header">
+          <h2 class="timeline-title">💝 追思互动</h2>
+          <div class="interaction-stats" id="interactionStats"></div>
+        </div>
+        <div class="interaction-timeline" id="interactionTimeline">
+          <!-- 动态加载互动记录 -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 天堂收件箱模态框 -->
+  <div class="heaven-inbox-overlay" id="heavenInboxOverlay">
+    <div class="heaven-inbox-modal">
+      <div class="heaven-letter-paper" id="heavenLetterPaper">
+        <button class="heaven-inbox-close" onclick="closeHeavenInbox()">&times;</button>
+        <!-- 动态内容 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 时间线事件弹窗 -->
+  <div class="modal-overlay" id="timelineModal" style="display: none;">
+    <div class="modal timeline-modal">
+      <div class="modal-header">
+        <h3 id="timelineModalTitle">添加时间线事件</h3>
+        <button class="modal-close" onclick="closeTimelineModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="timelineForm">
+          <input type="hidden" id="eventId">
+          <div class="form-group timeline-form-group">
+            <label class="timeline-label">事件类型</label>
+            <div class="event-type-grid">
+              <div class="event-type-option" data-type="birth" onclick="selectEventType('birth')">
+                <span class="emoji">🐣</span>
+                <span class="label">出生</span>
+              </div>
+              <div class="event-type-option" data-type="adopt" onclick="selectEventType('adopt')">
+                <span class="emoji">🏠</span>
+                <span class="label">领养</span>
+              </div>
+              <div class="event-type-option" data-type="first" onclick="selectEventType('first')">
+                <span class="emoji">⭐</span>
+                <span class="label">第一次</span>
+              </div>
+              <div class="event-type-option" data-type="daily" onclick="selectEventType('daily')">
+                <span class="emoji">📸</span>
+                <span class="label">日常</span>
+              </div>
+              <div class="event-type-option" data-type="birthday" onclick="selectEventType('birthday')">
+                <span class="emoji">🎂</span>
+                <span class="label">生日</span>
+              </div>
+              <div class="event-type-option" data-type="travel" onclick="selectEventType('travel')">
+                <span class="emoji">🚗</span>
+                <span class="label">旅行</span>
+              </div>
+              <div class="event-type-option" data-type="sick" onclick="selectEventType('sick')">
+                <span class="emoji">💊</span>
+                <span class="label">生病</span>
+              </div>
+              <div class="event-type-option" data-type="recovery" onclick="selectEventType('recovery')">
+                <span class="emoji">💪</span>
+                <span class="label">康复</span>
+              </div>
+              <div class="event-type-option" data-type="holiday" onclick="selectEventType('holiday')">
+                <span class="emoji">🎄</span>
+                <span class="label">节日</span>
+              </div>
+              <div class="event-type-option" data-type="passing" onclick="selectEventType('passing')">
+                <span class="emoji">🌈</span>
+                <span class="label">离世</span>
+              </div>
+            </div>
+            <input type="hidden" id="eventType" required>
+          </div>
+          <div class="form-group timeline-form-group">
+            <label for="eventDate" class="timeline-label">发生日期 <span class="required">*</span></label>
+            <input type="date" id="eventDate" class="timeline-input" required>
+          </div>
+          <div class="form-group timeline-form-group">
+            <label for="eventTitle" class="timeline-label">事件标题 <span class="required">*</span></label>
+            <input type="text" id="eventTitle" class="timeline-input" placeholder="例如：第一次学会捡球" maxlength="50" required>
+          </div>
+          <div class="form-group timeline-form-group">
+            <label for="eventDescription" class="timeline-label">详细描述</label>
+            <textarea id="eventDescription" class="timeline-textarea" rows="3" placeholder="描述这个特别时刻..." maxlength="500"></textarea>
+          </div>
+          <div class="form-group timeline-form-group">
+            <label class="timeline-label">关联照片（最多3张）</label>
+            <div class="photo-selector" id="photoSelector">
+              <!-- 复用宠物照片 -->
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer timeline-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeTimelineModal()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveTimelineEvent()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 互动弹窗 -->
+  <div class="modal-overlay" id="interactionModal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="interactionModalTitle">写下您的心意</h3>
+        <button class="modal-close" onclick="closeInteractionModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="interactionForm">
+          <input type="hidden" id="interactionType">
+          <div class="form-group">
+            <label for="interactionContent" id="interactionContentLabel">您想说的话</label>
+            <textarea id="interactionContent" rows="4" placeholder="写下你的思念，为ta点亮一盏心灯..." maxlength="500"></textarea>
+            <small class="form-hint" id="interactionContentHint">最多500字</small>
+          </div>
+          <div class="form-group">
+            <label>选择情感标签（可选）</label>
+            <div class="emotion-tag-grid">
+              <div class="emotion-tag-option" data-tag="miss" onclick="selectEmotionTag('miss')">
+                <span class="emotion-icon">💭</span>
+                <span class="emotion-label">思念</span>
+              </div>
+              <div class="emotion-tag-option" data-tag="bless" onclick="selectEmotionTag('bless')">
+                <span class="emotion-icon">🙏</span>
+                <span class="emotion-label">祝福</span>
+              </div>
+              <div class="emotion-tag-option" data-tag="gratitude" onclick="selectEmotionTag('gratitude')">
+                <span class="emotion-icon">🌸</span>
+                <span class="emotion-label">感恩</span>
+              </div>
+              <div class="emotion-tag-option" data-tag="love" onclick="selectEmotionTag('love')">
+                <span class="emotion-icon">💕</span>
+                <span class="emotion-label">爱意</span>
+              </div>
+              <div class="emotion-tag-option" data-tag="peace" onclick="selectEmotionTag('peace')">
+                <span class="emotion-icon">🕊️</span>
+                <span class="emotion-label">安宁</span>
+              </div>
+            </div>
+            <input type="hidden" id="selectedEmotionTag">
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="isAnonymous">
+              <span>匿名发送</span>
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeInteractionModal()">取消</button>
+        <button type="button" class="btn btn-primary" id="submitInteractionBtn" onclick="submitInteraction()">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片灯箱 -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightboxImg" src="" alt="大图">
+    <div class="lightbox-nav">
+      <button onclick="event.stopPropagation(); changeLightboxImage(-1)">&#10094;</button>
+      <button onclick="event.stopPropagation(); changeLightboxImage(1)">&#10095;</button>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <p>&copy; 2024 彼念宠物纪念平台</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="data-service.js"></script>
+  <script src="js/reminder-service.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="js/share-service.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(location.search);
+    let petId = urlParams.get('id');
+    let currentPet = null;
+    let currentImageIndex = 0;
+
+    // SPA导航后重新获取petId
+    function updatePetIdFromUrl() {
+      petId = new URLSearchParams(window.location.search).get('id');
+    }
+
+    let isLoading = false;
+
+    if (!petId) {
+      location.href = 'index.html';
+    }
+
+    // 加载宠物详情
+    async function loadPetProfile() {
+      // SPA导航后重新从URL获取petId
+      updatePetIdFromUrl();
+      
+      if (!petId) {
+        showToast('宠物不存在', 'error');
+        setTimeout(() => location.href = 'index.html', 1500);
+        return;
+      }
+
+      try {
+        currentPet = await DataService.getPet(petId);
+
+        if (!currentPet) {
+          showToast('宠物不存在', 'error');
+          setTimeout(() => location.href = 'index.html', 1500);
+          return;
+        }
+
+        // 更新页面标题
+        document.title = `${currentPet.name} - 彼念宠物纪念`;
+
+        // 更新彩虹桥表单的宠物名
+        const petName = currentPet.name || 'ta';
+        const letterTitle = document.getElementById('letterFormTitle');
+        if (letterTitle) letterTitle.textContent = `给${petName}的一封信`;
+        const letterTextarea = document.getElementById('letterContent');
+        if (letterTextarea) letterTextarea.placeholder = `亲爱的${petName}，今天我想对你说...`;
+
+        // 更新基本信息
+        document.getElementById('petName').textContent = currentPet.name;
+        document.getElementById('petMeta').textContent =
+          `${currentPet.type}${currentPet.breed ? ' · ' + currentPet.breed : ''}`;
+
+        // 加载照片画廊
+        loadGallery();
+
+        // 加载视频
+        loadVideo();
+
+        // 更新统计
+        document.getElementById('flowerCount').textContent = currentPet.flowers || 0;
+        document.getElementById('candleCount').textContent = currentPet.candles || 0;
+
+        // 更新详细信息
+        document.getElementById('birthday').textContent =
+          currentPet.birthday ? formatDate(currentPet.birthday) : '未知';
+        document.getElementById('passedDate').textContent =
+          currentPet.passedDate ? formatDate(currentPet.passedDate) : '未知';
+        // T-061: 计算年龄
+        if (currentPet.birthday && currentPet.passedDate) {
+          const birth = new Date(currentPet.birthday);
+          const passed = new Date(currentPet.passedDate);
+          const diffMs = passed - birth;
+          if (diffMs > 0) {
+            const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const years = Math.floor(totalDays / 365);
+            const months = Math.floor((totalDays % 365) / 30);
+            if (years > 0) {
+              document.getElementById('petAge').textContent = `${years}岁${months > 0 ? months + '个月' : ''}`;
+            } else if (months > 0) {
+              document.getElementById('petAge').textContent = `${months}个月`;
+            } else {
+              document.getElementById('petAge').textContent = `${totalDays}天`;
+            }
+          } else {
+            document.getElementById('petAge').textContent = '-';
+          }
+        } else {
+          document.getElementById('petAge').textContent = '-';
+        }
+        document.getElementById('personality').textContent =
+          currentPet.personality || '主人没有留下描述';
+        document.getElementById('story').textContent =
+          currentPet.story || '这是一个温暖的故事...';
+
+        // 记录浏览足迹
+        recordFootprint();
+
+        // 加载主人信息 & 关注按钮
+        loadOwnerInfo();
+
+        // 加载宠物收藏状态
+        loadPetFollowStatus();
+      } catch (error) {
+        console.error('加载宠物详情失败:', error);
+        showToast('加载失败，请刷新重试', 'error');
+      }
+    }
+
+    // 加载主人信息 & 关注状态
+    async function loadOwnerInfo() {
+      const currentUser = JSON.parse(localStorage.getItem('user'));
+      const actionBarSection = document.getElementById('actionBarSection');
+      if (!actionBarSection) {
+        console.error('[PetProfile] actionBarSection not found');
+        return;
+      }
+
+      // 获取主人 ID（ownerId 可能是对象或字符串）
+      const ownerObj = currentPet?.ownerId || {};
+      const ownerId = ownerObj._id ? ownerObj._id.toString() : (typeof currentPet?.ownerId === 'string' ? currentPet.ownerId : null);
+
+      if (!ownerId) {
+        actionBarSection.style.display = 'none';
+        return;
+      }
+
+      // 如果是主人本人，显示主人模式（隐藏关注/收藏/分享按钮）
+      if (currentUser && currentUser.id === ownerId) {
+        actionBarSection.style.display = 'flex';
+        actionBarSection.classList.add('owner-mode');
+        document.getElementById('actionOwnerAvatar').src = currentUser.avatar || 'https://placehold.co/44/e8d5c4/8b7355?text=我';
+        document.getElementById('actionOwnerName').textContent = currentUser.username + '（我）';
+        document.getElementById('actionFollowBtn').classList.add('follow-btn-hide');
+        document.getElementById('actionPetFollowBtn').style.display = 'none';
+        return;
+      }
+
+      // 未登录用户显示但不显示操作按钮
+      actionBarSection.style.display = 'flex';
+      actionBarSection.classList.remove('owner-mode');
+
+      const ownerName = ownerObj.username || '匿名用户';
+      const ownerAvatar = ownerObj.avatar || null;
+
+      document.getElementById('actionOwnerAvatar').src = ownerAvatar || 'https://placehold.co/44/e8d5c4/8b7355?text=主人';
+      document.getElementById('actionOwnerName').textContent = ownerName;
+
+      if (!currentUser) {
+        document.getElementById('actionFollowBtn').classList.add('follow-btn-hide');
+        document.getElementById('actionPetFollowBtn').style.display = 'none';
+        return;
+      }
+
+      // 已登录非主人，显示操作按钮
+      document.getElementById('actionFollowBtn').classList.remove('follow-btn-hide');
+      document.getElementById('actionFollowBtn').style.display = 'inline-flex';
+      document.getElementById('actionPetFollowBtn').style.display = 'inline-flex';
+
+      try {
+        // 从关注列表中检查是否已关注此人
+        const followingRes = await DataService.getFollowing();
+        const followingList = followingRes.following || [];
+        const existingFollow = followingList.find(f =>
+          f.targetId === ownerId || f.targetId?._id === ownerId || f._id === ownerId
+        );
+        const isFollowing = !!existingFollow;
+
+        const followBtn = document.getElementById('actionFollowBtn');
+
+        if (isFollowing) {
+          followBtn.classList.add('following-state');
+          followBtn.querySelector('span:last-child').textContent = '已关注';
+          followBtn.dataset.followingId = existingFollow._id || '';
+        } else {
+          followBtn.classList.remove('following-state');
+          followBtn.querySelector('span:last-child').textContent = '关注';
+          followBtn.dataset.followingId = '';
+        }
+
+        followBtn.dataset.ownerId = ownerId;
+      } catch (error) {
+        console.error('获取关注状态失败:', error);
+      }
+    }
+
+    // 切换关注状态
+    async function toggleFollow() {
+      const currentUser = JSON.parse(localStorage.getItem('user'));
+      if (!currentUser) {
+        showToast('请先登录', 'info');
+        return;
+      }
+
+      const followBtn = document.getElementById('actionFollowBtn');
+      const ownerId = followBtn.dataset.ownerId;
+      const followingId = followBtn.dataset.followingId;
+      const isFollowing = followBtn.classList.contains('following-state');
+
+      try {
+        if (isFollowing) {
+          await DataService.unfollow(followingId);
+          followBtn.classList.remove('following-state');
+          followBtn.querySelector('span:last-child').textContent = '关注';
+          followBtn.querySelector('.icon').textContent = '＋';
+          followBtn.dataset.followingId = '';
+          showToast('已取消关注', 'success');
+        } else {
+          await DataService.follow('user', ownerId);
+          followBtn.classList.add('following-state');
+          followBtn.querySelector('span:last-child').textContent = '已关注';
+          followBtn.querySelector('.icon').textContent = '✓';
+          showToast('关注成功', 'success');
+        }
+      } catch (error) {
+        console.error('关注操作失败:', error);
+        showToast('操作失败，请重试', 'error');
+      }
+    }
+
+    // ========== 宠物收藏功能 ==========
+    let petFollowFollowingId = null;
+
+    // 加载宠物收藏状态
+    async function loadPetFollowStatus() {
+      const currentUser = JSON.parse(localStorage.getItem('user'));
+      const petFollowBtn = document.getElementById('actionPetFollowBtn');
+
+      if (!currentUser || !petId) {
+        if (petFollowBtn) petFollowBtn.style.display = 'none';
+        return;
+      }
+
+      // 如果是主人本人，不显示宠物收藏按钮
+      const ownerObj = currentPet?.ownerId || {};
+      const ownerId = ownerObj._id ? ownerObj._id.toString() : (typeof currentPet?.ownerId === 'string' ? currentPet.ownerId : null);
+      if (currentUser.id === ownerId) {
+        if (petFollowBtn) petFollowBtn.style.display = 'none';
+        return;
+      }
+
+      try {
+        // 调用 checkFollowing API 检查宠物收藏状态
+        const result = await DataService.checkFollowing('pet', petId);
+
+        if (result.isFollowing) {
+          petFollowBtn.classList.add('collected-state');
+          petFollowBtn.querySelector('span:last-child').textContent = '已收藏';
+          petFollowBtn.querySelector('.icon').textContent = '❤️';
+          petFollowFollowingId = result.followingId;
+        } else {
+          petFollowBtn.classList.remove('collected-state');
+          petFollowBtn.querySelector('span:last-child').textContent = '收藏';
+          petFollowBtn.querySelector('.icon').textContent = '🤍';
+          petFollowFollowingId = null;
+        }
+      } catch (error) {
+        console.error('检查宠物收藏状态失败:', error);
+        if (petFollowBtn) petFollowBtn.style.display = 'none';
+      }
+    }
+
+    // 切换宠物收藏状态
+    async function togglePetFollow() {
+      const currentUser = JSON.parse(localStorage.getItem('user'));
+      if (!currentUser) {
+        showToast('请先登录', 'info');
+        return;
+      }
+
+      const petFollowBtn = document.getElementById('actionPetFollowBtn');
+      const isCollected = petFollowBtn.classList.contains('collected-state');
+
+      try {
+        if (isCollected) {
+          // 取消收藏
+          if (!petFollowFollowingId) {
+            showToast('收藏状态异常，请刷新重试', 'error');
+            return;
+          }
+          await DataService.unfollow(petFollowFollowingId);
+          petFollowBtn.classList.remove('collected-state');
+          petFollowBtn.querySelector('span:last-child').textContent = '收藏';
+          petFollowBtn.querySelector('.icon').textContent = '🤍';
+          petFollowFollowingId = null;
+          showToast('已取消收藏', 'success');
+        } else {
+          // 添加收藏
+          const result = await DataService.follow('pet', petId);
+          petFollowBtn.classList.add('collected-state');
+          petFollowBtn.querySelector('span:last-child').textContent = '已收藏';
+          petFollowBtn.querySelector('.icon').textContent = '❤️';
+          // 兼容多种返回格式
+          petFollowFollowingId = result?.following?.id || result?.following?._id || result?.followingId || null;
+          showToast('已收藏此纪念', 'success');
+        }
+      } catch (error) {
+        console.error('宠物收藏操作失败:', error);
+        showToast('操作失败，请重试', 'error');
+      }
+    }
+
+    // 记录浏览足迹（使用数据库）
+    async function recordFootprint() {
+      try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) return; // 未登录不记录
+
+        // 使用 API 保存到数据库
+        await DataService.addFootprint(currentPet.id, 'view');
+        console.log('[PetProfile] 浏览足迹已记录到数据库');
+      } catch (e) {
+        console.error('[PetProfile] 记录浏览足迹失败:', e);
+        // 失败时不降级到 localStorage，保持数据一致性
+      }
+    }
+
+    // 更新足迹互动状态（使用数据库）
+    async function updateFootprintInteraction(type) {
+      try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) return; // 未登录不更新
+
+        // 使用 API 更新到数据库
+        await DataService.updateFootprintInteraction(currentPet.id, type);
+        console.log('[PetProfile] 足迹互动状态已更新到数据库:', type);
+      } catch (e) {
+        console.error('[PetProfile] 更新足迹互动状态失败:', e);
+      }
+    }
+
+    // 加载照片画廊
+    function loadGallery() {
+      const mainContainer = document.getElementById('galleryMain');
+      const thumbsContainer = document.getElementById('galleryThumbs');
+
+      if (!currentPet.photos || currentPet.photos.length === 0) {
+        mainContainer.innerHTML = `
+          <div class="gallery-placeholder">
+            <span>🐾</span>
+            <p>暂无照片</p>
+          </div>
+        `;
+        thumbsContainer.innerHTML = '';
+        return;
+      }
+
+      // 主图显示
+      updateMainImage(0);
+
+      // 缩略图列表
+      thumbsContainer.innerHTML = currentPet.photos.map((photo, index) => `
+        <div class="thumb-item ${index === 0 ? 'active' : ''}" onclick="selectImage(${index})">
+          <img src="${photo}" alt="照片${index + 1}">
+        </div>
+      `).join('');
+    }
+
+    // 更新主图
+    function updateMainImage(index) {
+      currentImageIndex = index;
+      const mainContainer = document.getElementById('galleryMain');
+      const photo = currentPet.photos[index];
+
+      mainContainer.innerHTML = `
+        <img src="${photo}" alt="照片${index + 1}" onclick="openLightbox(${index})">
+        <div class="gallery-counter">${index + 1} / ${currentPet.photos.length}</div>
+      `;
+
+      // 更新缩略图激活状态
+      document.querySelectorAll('.thumb-item').forEach((item, i) => {
+        item.classList.toggle('active', i === index);
+      });
+    }
+
+    // 选择图片
+    function selectImage(index) {
+      updateMainImage(index);
+    }
+
+    // 打开灯箱
+    function openLightbox(index) {
+      currentImageIndex = index;
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      lightboxImg.src = currentPet.photos[index];
+      lightbox.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭灯箱
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      lightbox.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    // 切换灯箱图片
+    function changeLightboxImage(direction) {
+      currentImageIndex += direction;
+      if (currentImageIndex < 0) currentImageIndex = currentPet.photos.length - 1;
+      if (currentImageIndex >= currentPet.photos.length) currentImageIndex = 0;
+
+      document.getElementById('lightboxImg').src = currentPet.photos[currentImageIndex];
+    }
+
+    // 加载视频
+    function loadVideo() {
+      const videoSection = document.getElementById('videoSection');
+      const petVideo = document.getElementById('petVideo');
+
+      if (currentPet.video) {
+        videoSection.style.display = 'block';
+        petVideo.src = currentPet.video;
+      } else {
+        videoSection.style.display = 'none';
+      }
+    }
+
+    // 加载评论
+    function loadComments() {
+      const container = document.getElementById('commentsList');
+      const user = JSON.parse(localStorage.getItem('user'));
+      
+      if (!currentPet.comments || currentPet.comments.length === 0) {
+        container.innerHTML = '<div class="comments-empty">还没有留言，来说点什么吧 💝</div>';
+        return;
+      }
+
+      container.innerHTML = currentPet.comments.map(comment => {
+        // 已删除的评论显示占位
+        if (comment.isDeleted) {
+          return `
+            <div class="comment-item comment-deleted">
+              <div class="comment-avatar">
+                <span class="avatar-placeholder">*</span>
+              </div>
+              <div class="comment-body">
+                <div class="comment-header">
+                  <span class="comment-author">已删除</span>
+                </div>
+                <p class="comment-text">该评论已删除</p>
+              </div>
+            </div>
+          `;
+        }
+        
+        // 检查是否有删除权限（宠物主人、评论作者、管理员）
+        const canDelete = user && (
+          user.id === currentPet.ownerId ||
+          user.id === comment.userId ||
+          user.isAdmin
+        );
+        
+        return `
+          <div class="comment-item" data-comment-id="${comment.id}">
+            <div class="comment-avatar">
+              ${comment.avatar ?
+                `<img src="${comment.avatar}" alt="${comment.username}">` :
+                `<span class="avatar-placeholder">${comment.username.charAt(0)}</span>`
+              }
+            </div>
+            <div class="comment-body">
+              <div class="comment-header">
+                <span class="comment-author">${comment.username}</span>
+                <span class="comment-time">${formatDateTime(comment.createdAt)}</span>
+                ${canDelete ? `<button class="comment-delete-btn" onclick="deleteComment('${comment.id}')" title="删除评论">🗑️</button>` : ''}
+              </div>
+              <p class="comment-text">${comment.content}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // 删除评论
+    async function deleteComment(commentId) {
+      if (!confirm('确定要删除这条评论吗？')) return;
+      
+      try {
+        await DataService.deleteComment(commentId);
+        showToast('评论已删除', 'success');
+        
+        // 从本地评论列表中标记为已删除（而不是重新加载）
+        const commentEl = document.querySelector(`[data-comment-id="${commentId}"]`);
+        if (commentEl) {
+          commentEl.classList.add('comment-deleted');
+          commentEl.querySelector('.comment-author').textContent = '已删除';
+          commentEl.querySelector('.comment-text').textContent = '该评论已删除';
+          commentEl.querySelector('.comment-delete-btn')?.remove();
+          const avatar = commentEl.querySelector('.avatar-placeholder');
+          if (avatar) avatar.textContent = '*';
+        }
+      } catch (err) {
+        console.error('删除评论失败:', err);
+        showToast('删除失败，请重试', 'error');
+      }
+    }
+
+    // 献花
+    async function giveFlower() {
+      try {
+        // 先调用传统API更新计数
+        const flowers = await DataService.giveFlower(petId);
+        document.getElementById('flowerCount').textContent = flowers;
+
+        // 使用新互动API记录
+        await DataService.addInteraction(petId, {
+          type: 'flower',
+          content: null,
+          emotionTag: null,
+          isAnonymous: false
+        });
+
+        showToast('🌸 已献花', 'success');
+
+        // 更新足迹互动状态
+        updateFootprintInteraction('flower');
+
+        // 添加动画效果
+        const btn = document.getElementById('flowerBtn');
+        btn.classList.add('animate');
+        setTimeout(() => btn.classList.remove('animate'), 1000);
+
+        // 刷新互动时间线
+        loadInteractionTimeline();
+        loadRecentInteractions();
+      } catch (err) {
+        console.error('献花失败:', err);
+        showToast('操作失败，请重试', 'error');
+      }
+    }
+
+    // 点烛
+    async function lightCandle() {
+      try {
+        // 先调用传统API更新计数
+        const candles = await DataService.lightCandle(petId);
+        document.getElementById('candleCount').textContent = candles;
+
+        // 使用新互动API记录
+        await DataService.addInteraction(petId, {
+          type: 'candle',
+          content: null,
+          emotionTag: null,
+          isAnonymous: false
+        });
+
+        showToast('🕯️ 已点烛', 'success');
+
+        // 更新足迹互动状态
+        updateFootprintInteraction('candle');
+
+        // 点燃蜡烛动画效果
+        const btn = document.getElementById('candleBtn');
+        btn.classList.add('animate');
+        setTimeout(() => btn.classList.remove('animate'), 1000);
+
+        // 添加蜡烛燃烧状态
+        const iconEl = btn.querySelector('.candle-lit-icon');
+        if (iconEl && !iconEl.querySelector('.candle-flame')) {
+          const flameContainer = document.createElement('div');
+          flameContainer.className = 'candle-flame';
+          flameContainer.innerHTML = `
+            <div class="flame-outer"></div>
+            <div class="flame-middle"></div>
+            <div class="flame-core"></div>
+            <div class="flame-glow"></div>
+            <div class="flame-sparkle"></div>
+            <div class="flame-sparkle"></div>
+            <div class="flame-sparkle"></div>
+          `;
+          iconEl.appendChild(flameContainer);
+        }
+
+        // 刷新互动时间线
+        loadInteractionTimeline();
+        loadRecentInteractions();
+      } catch (err) {
+        console.error('点烛失败:', err);
+        showToast('操作失败，请重试', 'error');
+      }
+    }
+
+    // 提交评论
+    function submitComment() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) {
+        showToast('请先登录', 'error');
+        setTimeout(() => location.href = 'login.html', 1500);
+        return;
+      }
+
+      const content = document.getElementById('commentInput').value.trim();
+      if (!content) {
+        showToast('请输入评论内容', 'error');
+        return;
+      }
+
+      try {
+        DataService.addComment(petId, user.id, content);
+        document.getElementById('commentInput').value = '';
+        showToast('评论已发布', 'success');
+
+        // 更新足迹互动状态
+        updateFootprintInteraction('comment');
+
+        loadPetProfile();
+      } catch (err) {
+        showToast('发布失败，请重试', 'error');
+      }
+    }
+
+    // 格式化日期
+    function formatDate(dateStr) {
+      if (!dateStr) return '未知';
+      const date = new Date(dateStr);
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = now - date;
+
+      if (diff < 60000) return '刚刚';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`;
+      if (diff < 604800000) return `${Math.floor(diff / 86400000)}天前`;
+
+      return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+    }
+
+    // 键盘导航
+    document.addEventListener('keydown', (e) => {
+      const lightbox = document.getElementById('lightbox');
+      if (!lightbox.classList.contains('show')) return;
+
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+      if (e.key === 'ArrowRight') changeLightboxImage(1);
+    });
+
+    // ========== 时间线功能 ==========
+    let currentUser = null;
+    let isOwner = false;
+    let selectedEventType = '';
+    let selectedPhotos = [];
+
+    // 事件类型配置
+    const eventTypeConfig = {
+      birth: { icon: '🐣', label: '出生', placeholder: '来到这个世界' },
+      adopt: { icon: '🏠', label: '领养', placeholder: '被领养回家' },
+      first: { icon: '⭐', label: '第一次', placeholder: '第一次...' },
+      daily: { icon: '📸', label: '日常', placeholder: '美好的日常' },
+      birthday: { icon: '🎂', label: '生日', placeholder: '生日庆祝' },
+      travel: { icon: '🚗', label: '旅行', placeholder: '我们的旅行' },
+      sick: { icon: '💊', label: '生病', placeholder: '生病治疗' },
+      recovery: { icon: '💪', label: '康复', placeholder: '康复了' },
+      holiday: { icon: '🎄', label: '节日', placeholder: '节日时光' },
+      passing: { icon: '🌈', label: '离世', placeholder: '回到彩虹桥' }
+    };
+
+    // 检查当前用户是否为宠物主人
+    function checkOwnership() {
+      currentUser = JSON.parse(localStorage.getItem('user'));
+      // 修复：ownerId可能是对象（populate后）或字符串
+      const ownerId = currentPet?.ownerId?._id || currentPet?.ownerId;
+      isOwner = currentUser && currentPet && ownerId === currentUser.id;
+
+      // 显示/隐藏添加按钮 - 只有主人能看到编辑入口
+      const addBtn = document.getElementById('addEventBtn');
+      if (addBtn) {
+        addBtn.style.display = isOwner ? 'inline-block' : 'none';
+      }
+
+      // 显示/隐藏时间线事件的编辑/删除按钮
+      document.querySelectorAll('.timeline-event-actions').forEach(el => {
+        el.style.display = isOwner ? 'flex' : 'none';
+      });
+    }
+
+    // 加载时间线
+    async function loadTimeline() {
+      try {
+        const timeline = document.getElementById('timeline');
+        const events = await DataService.getTimelineEvents(petId);
+
+        if (events.length === 0) {
+          timeline.innerHTML = `
+            <div class="timeline-empty">
+              <div class="timeline-empty-icon">📝</div>
+              <p>还没有记录任何事件</p>
+              ${isOwner ? '<p>点击"添加事件"，开始记录你们的故事吧</p>' : ''}
+            </div>
+          `;
+          return;
+        }
+
+        timeline.innerHTML = events.map(event => {
+          const config = eventTypeConfig[event.eventType] || eventTypeConfig.daily;
+          return `
+            <div class="timeline-event" data-icon="${config.icon}" data-id="${event.id}">
+              <div class="timeline-event-content">
+                <div class="timeline-event-date">${formatDate(event.date)}</div>
+                <div class="timeline-event-title">${event.title}</div>
+                ${event.description ? `<div class="timeline-event-description">${event.description}</div>` : ''}
+                ${event.photos && event.photos.length > 0 ? `
+                  <div class="timeline-event-photos">
+                    ${event.photos.map((photo, idx) => `
+                      <img src="${photo}" class="timeline-event-photo" onclick="openLightbox(${idx}, '${event.id}')" alt="">
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${isOwner ? `
+                  <div class="timeline-event-actions">
+                    <button onclick="editTimelineEvent('${event.id}')">✏️ 编辑</button>
+                    <button onclick="deleteTimelineEvent('${event.id}')">🗑️ 删除</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (error) {
+        console.error('加载时间线失败:', error);
+        document.getElementById('timeline').innerHTML = `
+          <div class="timeline-empty">
+            <div class="timeline-empty-icon">⚠️</div>
+            <p>加载时间线失败</p>
+          </div>
+        `;
+      }
+    }
+
+    // 打开时间线弹窗
+    async function openTimelineModal(eventId = null) {
+      const modal = document.getElementById('timelineModal');
+      const title = document.getElementById('timelineModalTitle');
+      const form = document.getElementById('timelineForm');
+
+      // 重置表单
+      form.reset();
+      selectedEventType = '';
+      selectedPhotos = [];
+      document.querySelectorAll('.event-type-option').forEach(el => el.classList.remove('selected'));
+
+      if (eventId) {
+        // 编辑模式
+        title.textContent = '编辑时间线事件';
+        const events = await DataService.getTimelineEvents(petId);
+        const event = events.find(e => e.id === eventId);
+        if (event) {
+          document.getElementById('eventId').value = event.id;
+          document.getElementById('eventDate').value = event.date;
+          document.getElementById('eventTitle').value = event.title;
+          document.getElementById('eventDescription').value = event.description || '';
+          selectEventType(event.eventType);
+          selectedPhotos = event.photos || [];
+        }
+      } else {
+        // 添加模式
+        title.textContent = '添加时间线事件';
+        document.getElementById('eventId').value = '';
+      }
+
+      // 加载照片选择器
+      loadPhotoSelector();
+
+      modal.style.display = 'flex';
+    }
+
+    // 关闭时间线弹窗
+    function closeTimelineModal() {
+      document.getElementById('timelineModal').style.display = 'none';
+    }
+
+    // 选择事件类型
+    function selectEventType(type) {
+      selectedEventType = type;
+      document.getElementById('eventType').value = type;
+
+      document.querySelectorAll('.event-type-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.type === type);
+      });
+
+      // 自动填充placeholder标题
+      const config = eventTypeConfig[type];
+      const titleInput = document.getElementById('eventTitle');
+      if (config && !titleInput.value) {
+        titleInput.placeholder = config.placeholder;
+      }
+    }
+
+    // 加载照片选择器（复用宠物照片）
+    function loadPhotoSelector() {
+      const selector = document.getElementById('photoSelector');
+      if (!currentPet.photos || currentPet.photos.length === 0) {
+        selector.innerHTML = '<p style="color: var(--color-text-muted); font-size: 0.9rem;">该纪念暂无照片可供关联</p>';
+        return;
+      }
+
+      selector.innerHTML = `
+        <div style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap;">
+          ${currentPet.photos.map((photo, idx) => `
+            <div class="photo-select-item ${selectedPhotos.includes(photo) ? 'selected' : ''}"
+                 onclick="togglePhotoSelection('${photo}')"
+                 style="width: 80px; height: 80px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 3px solid ${selectedPhotos.includes(photo) ? 'var(--color-primary)' : 'transparent'};">
+              <img src="${photo}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+          `).join('')}
+        </div>
+        <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: var(--spacing-sm);">
+          已选择 ${selectedPhotos.length}/3 张照片
+        </p>
+      `;
+    }
+
+    // 切换照片选择
+    function togglePhotoSelection(photo) {
+      if (selectedPhotos.includes(photo)) {
+        selectedPhotos = selectedPhotos.filter(p => p !== photo);
+      } else if (selectedPhotos.length < 3) {
+        selectedPhotos.push(photo);
+      } else {
+        showToast('最多选择3张照片', 'warning');
+        return;
+      }
+      loadPhotoSelector();
+    }
+
+    // 保存时间线事件
+    function saveTimelineEvent() {
+      const eventId = document.getElementById('eventId').value;
+      const date = document.getElementById('eventDate').value;
+      const title = document.getElementById('eventTitle').value.trim();
+      const description = document.getElementById('eventDescription').value.trim();
+
+      // 验证
+      if (!selectedEventType) {
+        showToast('请选择事件类型', 'error');
+        return;
+      }
+      if (!date) {
+        showToast('请选择发生日期', 'error');
+        return;
+      }
+      if (!title) {
+        showToast('请输入事件标题', 'error');
+        return;
+      }
+
+      const eventData = {
+        date,
+        title,
+        description,
+        photos: selectedPhotos,
+        eventType: selectedEventType
+      };
+
+      try {
+        if (eventId) {
+          // 更新
+          DataService.updateTimelineEvent(petId, eventId, eventData);
+          showToast('事件已更新', 'success');
+        } else {
+          // 新增
+          DataService.addTimelineEvent(petId, eventData);
+          showToast('事件已添加', 'success');
+        }
+        closeTimelineModal();
+        loadTimeline();
+      } catch (err) {
+        console.error('保存事件失败:', err);
+        showToast('保存失败，请重试', 'error');
+      }
+    }
+
+    // 编辑时间线事件
+    async function editTimelineEvent(eventId) {
+      if (!isOwner) {
+        showToast('只有主人可以编辑', 'error');
+        return;
+      }
+      // 确保 currentPet 已加载
+      if (!currentPet) {
+        showToast('页面数据加载中，请稍后再试', 'error');
+        return;
+      }
+      await openTimelineModal(eventId);
+    }
+
+    // 删除时间线事件
+    function deleteTimelineEvent(eventId) {
+      if (!isOwner) {
+        showToast('只有主人可以删除', 'error');
+        return;
+      }
+
+      if (confirm('确定要删除这个时间线事件吗？')) {
+        try {
+          DataService.deleteTimelineEvent(petId, eventId);
+          showToast('事件已删除', 'success');
+          loadTimeline();
+        } catch (err) {
+          showToast('删除失败，请重试', 'error');
+        }
+      }
+    }
+
+    // 修改灯箱函数支持时间线照片
+    async function openLightbox(index, eventId = null) {
+      let photos;
+      if (eventId) {
+        const events = await DataService.getTimelineEvents(petId);
+        const event = events.find(e => e.id === eventId);
+        photos = event ? event.photos : [];
+      } else {
+        photos = currentPet.photos;
+      }
+
+      if (!photos || photos.length === 0) return;
+
+      currentImageIndex = index;
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      lightboxImg.src = photos[index];
+      lightbox.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // ========== 互动功能 ==========
+
+    let selectedEmotionTag = '';
+
+    // 互动类型配置
+    const interactionConfig = {
+      prayer: {
+        title: '✨ 为Ta祈福',
+        label: '祈福',
+        placeholder: '写下您的祈福心愿，愿Ta安好...',
+        icon: '✨',
+        requireContent: true
+      },
+      eulogy: {
+        title: '💌 写悼词',
+        label: '悼词',
+        placeholder: '追忆与ta共度的美好时光...',
+        icon: '💌',
+        requireContent: true
+      },
+      song: {
+        title: '🎵 为Ta献歌',
+        label: '献歌',
+        placeholder: '写下一首歌名或歌词，献给Ta...',
+        icon: '🎵',
+        requireContent: true
+      }
+    };
+
+    // 情感标签配置
+    const emotionTagConfig = {
+      miss: { icon: '💭', label: '思念', class: 'miss' },
+      bless: { icon: '🙏', label: '祝福', class: 'bless' },
+      gratitude: { icon: '🌸', label: '感恩', class: 'gratitude' },
+      love: { icon: '💕', label: '爱意', class: 'love' },
+      peace: { icon: '🕊️', label: '安宁', class: 'peace' }
+    };
+
+    // 打开互动弹窗
+    function openInteractionModal(type) {
+      const modal = document.getElementById('interactionModal');
+      const title = document.getElementById('interactionModalTitle');
+      const contentLabel = document.getElementById('interactionContentLabel');
+      const contentInput = document.getElementById('interactionContent');
+      const typeInput = document.getElementById('interactionType');
+
+      const config = interactionConfig[type];
+      if (!config) return;
+
+      // 重置表单
+      document.getElementById('interactionForm').reset();
+      selectedEmotionTag = '';
+      document.querySelectorAll('.emotion-tag-option').forEach(el => el.classList.remove('selected'));
+      document.getElementById('selectedEmotionTag').value = '';
+
+      // 设置弹窗内容
+      title.textContent = config.title;
+      contentLabel.textContent = `${config.label}内容${config.requireContent ? ' *' : ''}`;
+      contentInput.placeholder = config.placeholder;
+      typeInput.value = type;
+
+      modal.style.display = 'flex';
+    }
+
+    // 关闭互动弹窗
+    function closeInteractionModal() {
+      document.getElementById('interactionModal').style.display = 'none';
+    }
+
+    // 选择情感标签
+    function selectEmotionTag(tag) {
+      selectedEmotionTag = selectedEmotionTag === tag ? '' : tag;
+      document.getElementById('selectedEmotionTag').value = selectedEmotionTag;
+
+      document.querySelectorAll('.emotion-tag-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.tag === selectedEmotionTag);
+      });
+    }
+
+    // 提交互动
+    async function submitInteraction() {
+      const type = document.getElementById('interactionType').value;
+      const content = document.getElementById('interactionContent').value.trim();
+      const emotionTag = document.getElementById('selectedEmotionTag').value;
+      const isAnonymous = document.getElementById('isAnonymous').checked;
+
+      const config = interactionConfig[type];
+
+      // 验证
+      if (config.requireContent && !content) {
+        showToast(`请填写${config.label}内容`, 'error');
+        return;
+      }
+
+      try {
+        const result = await DataService.addInteraction(petId, {
+          type,
+          content,
+          emotionTag: emotionTag || null,
+          isAnonymous
+        });
+
+        if (result.success) {
+          showToast(`${config.icon} ${config.label}已送达`, 'success');
+          closeInteractionModal();
+
+          // 更新计数显示
+          const countEl = document.getElementById(`${type}Count`);
+          if (countEl) {
+            countEl.textContent = parseInt(countEl.textContent || 0) + 1;
+          }
+
+          // 重新加载互动数据
+          loadInteractionStats();
+          loadInteractionTimeline();
+          loadRecentInteractions();
+        }
+      } catch (error) {
+        console.error('提交互动失败:', error);
+        showToast('发送失败，请重试', 'error');
+      }
+    }
+
+    // 加载互动统计数据
+    async function loadInteractionStats() {
+      try {
+        const data = await DataService.getInteractionStats(petId);
+        if (!data.success) return;
+
+        // 更新各类型计数
+        const stats = data.stats;
+        // T-062 Fix: 献花/点烛使用 Pet 模型的字段（历史数据仅写入了 Pet 而非 Interaction）
+        document.getElementById('flowerCount').textContent = currentPet ? (currentPet.flowers || 0) : (stats.flower || 0);
+        document.getElementById('candleCount').textContent = currentPet ? (currentPet.candles || 0) : (stats.candle || 0);
+        document.getElementById('prayerCount').textContent = stats.prayer || 0;
+        document.getElementById('eulogyCount').textContent = stats.eulogy || 0;
+        document.getElementById('songCount').textContent = stats.song || 0;
+
+        // 更新统计区域（献花/点烛使用 Pet 字段，兼容历史数据）
+        const statsEl = document.getElementById('interactionStats');
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <div class="interaction-stat-item">
+              <span>🌸</span> <span>${currentPet ? (currentPet.flowers || 0) : (stats.flower || 0)} 献花</span>
+            </div>
+            <div class="interaction-stat-item">
+              <span>🕯️</span> <span>${currentPet ? (currentPet.candles || 0) : (stats.candle || 0)} 点烛</span>
+            </div>
+            <div class="interaction-stat-item">
+              <span>✨</span> <span>${stats.prayer || 0} 祈福</span>
+            </div>
+            <div class="interaction-stat-item">
+              <span>💌</span> <span>${stats.eulogy || 0} 悼词</span>
+            </div>
+            <div class="interaction-stat-item">
+              <span>🎵</span> <span>${stats.song || 0} 献歌</span>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('加载互动统计失败:', error);
+      }
+    }
+
+    // 加载互动时间线
+    async function loadInteractionTimeline() {
+      try {
+        const data = await DataService.getInteractionTimeline(petId, 20);
+        const container = document.getElementById('interactionTimeline');
+
+        if (!data.timeline || data.timeline.length === 0) {
+          container.innerHTML = `
+            <div class="timeline-empty">
+              <div class="timeline-empty-icon">💝</div>
+              <p>还没有互动记录，成为第一个送上祝福的人吧</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.timeline.map(day => {
+          const date = new Date(day.date);
+          const dateStr = `${date.getMonth() + 1}月${date.getDate()}日`;
+
+          return `
+            <div class="interaction-date-group">
+              <div class="interaction-date-header">${dateStr}</div>
+              ${day.interactions.map(interaction => {
+                const typeConfig = interactionConfig[interaction.type] || { icon: '💝', label: '祝福' };
+                const emotionConfig = interaction.emotionTag ? emotionTagConfig[interaction.emotionTag] : null;
+                const avatar = interaction.avatar
+                  ? `<img src="${interaction.avatar}" class="interaction-avatar" alt="">`
+                  : `<div class="interaction-avatar default">${typeConfig.icon}</div>`;
+
+                return `
+                  <div class="interaction-item">
+                    ${avatar}
+                    <div class="interaction-content">
+                      <div class="interaction-header">
+                        <span class="interaction-username">${interaction.username || '访客'}</span>
+                        <span class="interaction-type-badge">${typeConfig.icon} ${typeConfig.label}</span>
+                      </div>
+                      ${interaction.content ? `<div class="interaction-text">${interaction.content}</div>` : ''}
+                      <div class="interaction-footer">
+                        <span>${new Date(interaction.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
+                        ${emotionConfig ? `<span class="interaction-emotion-tag emotion-tag ${emotionConfig.class}">${emotionConfig.icon} ${emotionConfig.label}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+      } catch (error) {
+        console.error('加载互动时间线失败:', error);
+      }
+    }
+
+    // 加载近期互动用户
+    async function loadRecentInteractions() {
+      try {
+        const data = await DataService.getInteractionStats(petId);
+        if (!data.success) return;
+
+        const section = document.getElementById('recentInteractionsSection');
+        const avatarsEl = document.getElementById('recentUsersAvatars');
+        const tagsEl = document.getElementById('emotionTags');
+
+        // 显示近期用户头像
+        if (data.recentUsers && data.recentUsers.length > 0) {
+          section.style.display = 'block';
+          avatarsEl.innerHTML = data.recentUsers.map(user => {
+            if (user.avatar) {
+              return `<img src="${user.avatar}" class="recent-user-avatar" title="${user.username}" alt="">`;
+            } else {
+              return `<div class="recent-user-avatar default">${user.username.charAt(0)}</div>`;
+            }
+          }).join('');
+        }
+
+        // 显示情感标签统计
+        const emotionStats = data.emotionStats || {};
+        const hasEmotions = Object.values(emotionStats).some(v => v > 0);
+        if (hasEmotions) {
+          tagsEl.innerHTML = Object.entries(emotionStats)
+            .filter(([, count]) => count > 0)
+            .map(([tag, count]) => {
+              const config = emotionTagConfig[tag];
+              return `<span class="emotion-tag ${config.class}">${config.icon} ${config.label} ${count}</span>`;
+            }).join('');
+        }
+      } catch (error) {
+        console.error('加载近期互动失败:', error);
+      }
+    }
+
+    // 修改加载宠物详情函数
+    const originalLoadPetProfile = loadPetProfile;
+    loadPetProfile = async function() {
+      if (isLoading) {
+        console.log('[PetProfile] 正在加载中，跳过重复调用');
+        return;
+      }
+      isLoading = true;
+      try {
+        await originalLoadPetProfile();
+        checkOwnership();
+        loadTimeline();
+        loadInteractionStats();
+        loadInteractionTimeline();
+        loadRecentInteractions();
+        loadLetters();
+      } finally {
+        isLoading = false;
+      }
+    };
+
+    // 初始化
+    loadPetProfile();
+
+    // 监听SPA导航事件，重新加载宠物详情
+    document.addEventListener('spa:pageload', () => {
+      updatePetIdFromUrl();
+      if (petId && !isLoading) {
+        loadPetProfile();
+      }
+    });
+
+    // ========== 彩虹桥信件功能 ==========
+
+    async function loadLetters() {
+      // 确保petId有效
+      if (!petId || petId === 'undefined' || petId === 'null') {
+        console.warn('loadLetters: petId无效，跳过加载', petId);
+        return;
+      }
+
+      try {
+        const data = await DataService.getLetters(petId);
+        // 兼容两种返回格式：数组 或 { letters: [], pagination: {} }
+        const letters = Array.isArray(data) ? data : (data.letters || []);
+        
+        // 缓存信件供天堂收件箱使用
+        allLettersCache = letters;
+      } catch (error) {
+        console.error('加载信件失败:', error);
+      }
+    }
+
+    async function submitLetter() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user) {
+        showToast('请先登录后再写信', 'error');
+        setTimeout(() => location.href = 'login.html', 1500);
+        return;
+      }
+
+      const content = document.getElementById('letterContent').value.trim();
+      if (!content) {
+        showToast('请写下你想对ta说的话', 'error');
+        return;
+      }
+
+      try {
+        await DataService.addLetter(petId, {
+          userId: user.id,
+          username: user.username,
+          avatar: user.avatar || null,
+          content,
+          isAnonymous: false
+        });
+
+        document.getElementById('letterContent').value = '';
+        document.getElementById('letterCharCount').textContent = '0';
+        showToast('💫 信件已寄出，愿思念抵达彩虹桥', 'success');
+        loadLetters();
+      } catch (error) {
+        console.error('寄信失败:', error);
+        showToast('寄信失败，请重试', 'error');
+      }
+    }
+
+    // ========== 天堂收件箱 ==========
+    let allLettersCache = [];
+
+    async function openHeavenInbox() {
+      const overlay = document.getElementById('heavenInboxOverlay');
+      const paper = document.getElementById('heavenLetterPaper');
+
+      // 获取所有信件
+      if (allLettersCache.length === 0) {
+        try {
+          const data = await DataService.getLetters(petId);
+          allLettersCache = Array.isArray(data) ? data : (data.letters || []);
+        } catch (error) {
+          console.error('获取信件失败:', error);
+        }
+      }
+
+      if (allLettersCache.length === 0) {
+        paper.innerHTML = `
+          <button class="heaven-inbox-close" onclick="closeHeavenInbox()">&times;</button>
+          <div class="heaven-inbox-empty">
+            <div class="heaven-inbox-empty-icon">📭</div>
+            <p>天堂的邮箱是空的</p>
+            <p style="font-size: 0.9rem; color: var(--color-text-muted);">还没有人寄出思念</p>
+          </div>
+        `;
+      } else {
+        // 随机选一封信
+        const randomIndex = Math.floor(Math.random() * allLettersCache.length);
+        const letter = allLettersCache[randomIndex];
+        renderHeavenLetter(paper, letter);
+      }
+
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderHeavenLetter(paper, letter) {
+      const date = new Date(letter.createdAt);
+      const authorName = letter.isAnonymous ? '匿名' : (letter.username || '访客');
+      const avatarInitial = (letter.username || '友').charAt(0);
+      const avatarHtml = letter.avatar
+        ? `<img src="${letter.avatar}" class="heaven-letter-avatar" alt="">`
+        : `<div class="heaven-letter-avatar default">${avatarInitial}</div>`;
+
+      paper.innerHTML = `
+        <button class="heaven-inbox-close" onclick="closeHeavenInbox()">&times;</button>
+        <div class="heaven-letter-header">
+          <div class="heaven-letter-title">💌 来自天堂的信</div>
+          <div class="heaven-letter-subtitle">一封穿越彩虹的信</div>
+        </div>
+        <div class="heaven-letter-sender">
+          ${avatarHtml}
+          <div class="heaven-letter-sender-info">
+            <div class="heaven-letter-author">${authorName}</div>
+            <div class="heaven-letter-date">${date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+          </div>
+        </div>
+        <div class="heaven-letter-quote"></div>
+        <div class="heaven-letter-body">${letter.content}</div>
+        <div class="heaven-letter-quote"></div>
+        <div class="heaven-letter-footer">
+          <p>愿思念化作星光，照亮彼此的路</p>
+          <button class="heaven-inbox-another" onclick="drawAnotherLetter()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6M1 20v-6h6"/>
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+            </svg>
+            <span>再看一封</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function drawAnotherLetter() {
+      if (allLettersCache.length === 0) return;
+      const randomIndex = Math.floor(Math.random() * allLettersCache.length);
+      const paper = document.getElementById('heavenLetterPaper');
+      renderHeavenLetter(paper, allLettersCache[randomIndex]);
+    }
+
+    function closeHeavenInbox() {
+      const overlay = document.getElementById('heavenInboxOverlay');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // 点击背景关闭
+    document.getElementById('heavenInboxOverlay')?.addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeHeavenInbox();
+      }
+    });
+
+    // ESC键关闭
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeHeavenInbox();
+      }
+    });
+
+    async function deleteLetter(letterId) {
+      if (!confirm('确定要删除这封信吗？')) return;
+
+      try {
+        await DataService.deleteLetter(petId, letterId);
+        showToast('信件已删除', 'success');
+
+        const letterEl = document.querySelector(`[data-letter-id="${letterId}"]`);
+        if (letterEl) {
+          letterEl.style.opacity = '0';
+          letterEl.style.transform = 'translateX(-20px)';
+          setTimeout(() => letterEl.remove(), 300);
+        }
+
+        const remaining = document.querySelectorAll('.letter-item[data-letter-id]').length;
+        if (remaining <= 1) {
+          loadLetters();
+        }
+      } catch (error) {
+        console.error('删除信件失败:', error);
+        showToast('删除失败，请重试', 'error');
+      }
+    }
+
+    // 信件输入字数统计
+    const letterTextarea = document.getElementById('letterContent');
+    if (letterTextarea) {
+      letterTextarea.addEventListener('input', function() {
+        const counter = document.getElementById('letterCharCount');
+        if (counter) counter.textContent = this.value.length;
+      });
+    }
+
+    // ========== 社交分享功能 ==========
+
+    /**
+     * 打开分享弹窗
+     */
+    
+
+// 打开电子纪念册
+function openAlbum() {
+  const petId = currentPet._id;
+  const ownerId = currentUser ? currentUser.id || currentUser._id : null;
+  window.open('/album_pro.html?petId=' + petId + (ownerId ? '&ownerId=' + ownerId : ''), '_blank');
+}
+function openShareModal() {
+      if (!currentPet) {
+        showToast('请等待页面加载完成', 'error');
+        return;
+      }
+
+      // 初始化分享服务
+      ShareService.init(currentPet);
+
+      // 设置分享成功回调
+      ShareService.onShareSuccess = function() {
+        updateFootprintInteraction('share');
+      };
+
+      // 显示分享弹窗
+      ShareService.showShareModal();
+    }
+
+    /**
+     * 关闭分享弹窗（供ShareService调用）
+     */
+    function closeShareModal() {
+      ShareService.closeModal();
+    }
+  </script>
+</body>
+</html>
